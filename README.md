@@ -93,7 +93,7 @@ tests/e2e               browser tests
 
 ATMOS was written with Claude Code, from decisions made by the team. The full record is in the [AI development log](docs/AI_LOG.md).
 
-**Chat links:** to be added by the team.
+**Chat links:** (https://claude.ai/code/cshk_01GgkUffVMtFw7AEYykZknjNKjARawPRJvVk8Fu64fmeEQ).
 
 ## Demo accounts
 
