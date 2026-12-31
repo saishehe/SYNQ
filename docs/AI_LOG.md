@@ -23,4 +23,4 @@ The project team made decisions D1–D10 and confirmed the campus facts. The AI 
 
 **Other sources:** campus map data © OpenStreetMap contributors (ODbL).
 
-**Chat links:** to be added by the team.
+**Chat links:** (https://claude.ai/code/cshk_01GgkUffVMtFw7AEYykZknjNKjARawPRJvVk8Fu64fmeEQ).
