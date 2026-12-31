@@ -1,0 +1,37 @@
+{
+  "name": "atmos",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=24.7"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n api,web -c cyan,magenta \"npm run dev -w @atmos/api\" \"npm run dev -w @atmos/web\"",
+    "build": "npm run typecheck && npm run build -w @atmos/web",
+    "start": "npm run start -w @atmos/api",
+    "typecheck": "concurrently -g -n contracts,api,web \"npm run typecheck -w @atmos/contracts\" \"npm run typecheck -w @atmos/api\" \"npm run typecheck -w @atmos/web\"",
+    "test": "concurrently -g -n api,web \"npm run test -w @atmos/api\" \"npm run test -w @atmos/web\"",
+    "test:e2e": "playwright test",
+    "test:load": "node apps/api/test/load.ts",
+    "db:setup": "bash scripts/setup-local-db.sh",
+    "db:migrate": "npm run db:migrate -w @atmos/api",
+    "db:seed": "npm run db:seed -w @atmos/api",
+    "db:check": "npm run db:check -w @atmos/api",
+    "db:types": "npm run db:types -w @atmos/api",
+    "docs": "npm run docs -w @atmos/api",
+    "db:demo": "npm run db:demo -w @atmos/api",
+    "admin:create": "npm run admin:create -w @atmos/api --"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "concurrently": "^10.1.0",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}
