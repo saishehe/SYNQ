@@ -123,7 +123,8 @@ export const operationalAreas: Record<string, { name: string; owner?: Department
   proshows: { name: 'Pro-shows', owner: 'dope' },
   auditorium: { name: 'Auditorium' },
   proshow_approval: { name: 'Pro-show approval' },
-  accommodation: { name: 'Accommodation' },
+  /** The team decided on 31 Dec 2026 that DOSH chooses the hostels that take guests. Super Admin can still hand it to someone else. */
+  accommodation: { name: 'Accommodation', owner: 'dosh' },
   registration: { name: 'Registration' },
   lost_found: { name: 'Lost and found' },
   vendors: { name: 'Vendors' },

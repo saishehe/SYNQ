@@ -2,7 +2,7 @@
 
 Updated: 31 Dec 2026
 
-**Phase:** everything except the campus map and Digital Twin is built and tested on one computer. The map is waiting for verified campus facts. Nothing has been put on a public host or tried on real phones.
+**Phase:** everything in the plan is built and tested on one computer. Nothing has been put on a public host or tried on real phones.
 
 ## What the words mean
 
@@ -28,16 +28,16 @@ Updated: 31 Dec 2026
 | 6 | Gates and guard assignment | **Verified end-to-end** | Real gate names |
 | 7 | Student and guest refills | **Verified end-to-end** | SWD and cash are mock |
 | 8 | Attendee-approved stall payments | **Verified end-to-end** | Money is mock. Payouts to stalls are not modelled |
-| 9 | Tickets, groups and invitations | **Verified end-to-end** | Quantities (Q2). Payment is mock |
+| 9 | Tickets, groups and invitations | **Verified end-to-end** | Payment is mock. Sales start when DoPE or Super Admin says so |
 | 10 | Daily passes and pro-show entry | **Verified end-to-end** | No manual entry for a lost phone |
 | 11 | Rotating QR and screenshot limits | **Verified end-to-end** | A screenshot works for up to about a minute; this cannot be removed |
 | 12 | Offline scanning and sync | **Verified end-to-end** | Real phones |
 | 13 | Clashes between devices | **Verified end-to-end** | Detected, not prevented |
-| 14 | Accommodation and guest navigation | **In progress** | Allocation and the guest's view are verified end-to-end. **Navigation is not started:** it needs the campus map |
+| 14 | Accommodation and guest navigation | **Verified end-to-end** | Step-free routes are not known |
 | 15 | Bulletin, notifications, helpdesk, emergency | **Verified end-to-end** | In the app only: no push, SMS or email |
 | 16 | Queues | **Verified end-to-end** | Levels are what stalls report. Waiting times are estimates |
-| 17 | Command Centre | **Verified end-to-end** | Places are lists, not a map |
-| 18 | Digital Twin and campus navigation | **Not started** | Blocked until [the campus checklist](docs/CAMPUS_VERIFICATION.md) is confirmed |
+| 17 | Command Centre | **Verified end-to-end** | – |
+| 18 | Digital Twin and campus navigation | **Verified end-to-end** | Most floor counts, gate names, washrooms, parking and accessibility are [not confirmed](docs/CAMPUS_VERIFICATION.md#still-not-confirmed). Not tried on a real phone |
 
 ## Across the platform
 
@@ -69,14 +69,15 @@ Updated: 31 Dec 2026
 | A guard's last result vanished when the phone reconnected | The guard could miss an Admit or Refuse |
 | The home page said the platform was under construction | It now shows the real fest records |
 | Delivered live-update records were never deleted | The database would have kept growing |
+| After a page reload, the live connection could open before the person was recognised (found with the map tests) | That screen got no live updates until it reconnected |
 
 ## Milestones
 
 | Milestone | Status |
 |---|---|
 | M0–M5, M7 | Done |
-| M6 Campus and Digital Twin | Not started, blocked by the campus checklist |
-| M8 Command Centre | Done except the map |
+| M6 Campus and Digital Twin | Done |
+| M8 Command Centre | Done |
 | M9 Hardening and delivery | In progress: tests and documents done; public host and real phones remain |
 
 ## What each team can do
@@ -84,7 +85,7 @@ Updated: 31 Dec 2026
 | Who | Built |
 |---|---|
 | Controlz | Rooms, availability, calendar, requests with messages, direct assignment; inventory, allocation, issue, return, damage and loss, overdue alerts |
-| DOSH | Gates and who they admit, open or close, scanner groups, fest days, entry windows, entry policies and who may re-enter, reviewing entries that clashed offline, guard shifts, switching off a guard's phone, crowd levels, emergency alerts |
+| DOSH | Gates and who they admit, open or close, scanner groups, fest days, entry windows, entry policies and who may re-enter, reviewing entries that clashed offline, guard shifts, switching off a guard's phone, crowd levels, emergency alerts; guest rooms; keeping walking routes for some passes |
 | DOSM | Cash shifts, cash and mock SWD refills, offline cash queue, correcting failed refills, refund decisions, reconciliation, transaction search, reversing a wrong refill |
 | DoRA | Review, approve and publish club events; run its own; see club schedules |
 | DoPE | Pro-shows, performers, venue, timing, Gold eligibility, places, requirements; ticket prices, quantities, sales and refunds |
@@ -92,7 +93,7 @@ Updated: 31 Dec 2026
 | Vendors | Menu, prices, stock, sold out, payment codes, orders, refund requests, sales analytics, transactions, schedule, queue reports |
 | Guards | Scan passes at their gate during their shift, with or without a connection. They see admit or refuse, the category and initials |
 | Students and guests | A pass for each fest day and pro-show; guests buy tickets, book for groups and accept invitations; events, personal schedule with clash warnings and reminders, eligibility and entry gate, queues, bulletin, paying stalls by QR, wallet history, orders and receipts, help tickets; students request rooms; guests see their stay |
-| Super Admin | Everything above except counter duties and entry rules, plus accommodation, the auditorium, invitations, withdrawing passes and signing keys |
+| Super Admin | Everything above except counter duties and entry rules, plus the auditorium, invitations, withdrawing passes and signing keys |
 
 ## Command Centre
 
@@ -105,6 +106,15 @@ For Super Admin only, at `/admin`. How it works: [ARCHITECTURE_PLAN.md, section 
 - **Gate crowding** needs a limit: set it under **Gates → Set crowd limit**. Without one, only a reported large crowd raises an alert.
 - **Personal data:** the figures contain no names, contact details or single balances. Search shows a person's name and role only.
 - **Not measured:** how many people are on campus now (exits are not scanned), and attendance at events other than pro-shows.
+
+## Campus map
+
+At `/map`, for everyone, signed in or not. How it works: [ARCHITECTURE_PLAN.md, section 12](docs/ARCHITECTURE_PLAN.md#12-digital-twin).
+
+- **3D or 2D.** Phones that are weak, save data or lack 3D start with the 2D map. Anyone can switch.
+- **Layers:** events, food stalls, gates and crowd levels for everyone; own room for guests; rooms and equipment for Controlz; gate counts, guards and guest rooms for DOSH; all for Super Admin. The server does not send what a person may not see.
+- **Directions** are worked out on the phone, also without a connection. The phone's position is used only if the person asks, and never leaves it.
+- **Something shows on the map only after it has a place.** Choose it under Rooms, Gates or Vendors. Stalls without one stand at LTC Lobby.
 
 ## Workflows
 

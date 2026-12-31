@@ -52,7 +52,8 @@ export function OverviewView({ s, to }: Props) {
 function CampusNow({ s, to }: Props) {
   const busy = s.rooms?.rooms.filter((r) => r.usedBy) ?? [];
   return (
-    <Part title="Campus now" note="Places are listed by the names entered in ATMOS. A map will follow once building positions have been confirmed.">
+    <Part title="Campus now" note="Places are listed by the names entered in ATMOS.">
+      <p><Link to="/map" className="underline underline-offset-4">See them on the campus map</Link></p>
       {s.gates && <div><Head text="Gates" to={to('dosh')} /><GateTable s={s} /></div>}
       {s.stalls && <div><Head text="Stalls" to={to('vendors')} /><StallTable s={s} /></div>}
       {s.rooms && (

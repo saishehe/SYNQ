@@ -110,7 +110,8 @@ export function HomePage() {
                 <h3 className="text-xl font-semibold">BITS students</h3>
                 <p className="mt-3 text-muted">You do not need a ticket for the campus. Create a student account, then activate each day’s pass on your phone.</p>
                 <h3 className="mt-8 text-xl font-semibold">Finding your way</h3>
-                <p className="mt-3 text-muted">Each event lists its venue. A campus map will be added once its places have been confirmed.</p>
+                <p className="mt-3 text-muted">Find venues, gates, food and medical help, and get walking directions.</p>
+                <Link to="/map" className={`mt-3 ${action}`}>Open the campus map</Link>
               </div>
             </div>
           </section>

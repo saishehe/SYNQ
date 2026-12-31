@@ -94,6 +94,7 @@ export interface Buildings {
   is_demo: Generated<boolean>;
   latitude: Numeric | null;
   longitude: Numeric | null;
+  map_key: string | null;
   name: string | null;
   osm_id: Int8 | null;
   osm_type: string | null;
@@ -305,6 +306,7 @@ export interface GateManifests {
 }
 
 export interface Gates {
+  building_id: string | null;
   congestion_scans_per_minute: number | null;
   created_at: Generated<Timestamp>;
   id: Generated<string>;
@@ -788,6 +790,18 @@ export interface Roles {
   name: string;
 }
 
+export interface RouteRules {
+  categories: string[];
+  created_at: Generated<Timestamp>;
+  created_by: string;
+  ended_at: Timestamp | null;
+  ends_at: Timestamp;
+  id: Generated<string>;
+  name: string;
+  paths: string[];
+  starts_at: Timestamp;
+}
+
 export interface ScanConflicts {
   created_at: Generated<Timestamp>;
   first_scan_id: string | null;
@@ -952,6 +966,7 @@ export interface VendorMembers {
 }
 
 export interface Vendors {
+  building_id: string | null;
   created_at: Generated<Timestamp>;
   id: Generated<string>;
   is_demo: Generated<boolean>;
@@ -1151,6 +1166,7 @@ export interface DB {
   resources: Resources;
   role_permissions: RolePermissions;
   roles: Roles;
+  route_rules: RouteRules;
   scan_conflicts: ScanConflicts;
   scan_records: ScanRecords;
   scanner_devices: ScannerDevices;

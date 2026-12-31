@@ -177,9 +177,10 @@ describe('tickets and passes', () => {
 });
 
 describe('workflow and ownership', () => {
-  it('always has an owner, and returns to Super Admin when a delegate is removed', async () => {
-    const { rows } = await db.query(`SELECT accountable_role, delegated_department_id FROM operational_areas WHERE key = 'accommodation'`);
-    expect(rows[0]).toEqual({ accountable_role: 'super_admin', delegated_department_id: null });
+  it('always has an owner: Super Admin unless the area was given to a department', async () => {
+    const { rows } = await db.query(`SELECT a.key, accountable_role, d.key AS department FROM operational_areas a LEFT JOIN departments d ON d.id = a.delegated_department_id
+      WHERE a.key IN ('accommodation', 'registration') ORDER BY 1`);
+    expect(rows).toEqual([{ key: 'accommodation', accountable_role: 'super_admin', department: 'dosh' }, { key: 'registration', accountable_role: 'super_admin', department: null }]);
   });
   it('cannot complete an approval without a person', async () => {
     const template_id = await insert(db, 'workflow_templates', { key: randomUUID(), version: 1, name: 'T' });

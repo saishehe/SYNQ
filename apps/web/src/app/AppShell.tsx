@@ -47,15 +47,17 @@ export function AppShell() {
   useEffect(() => setProblem(''), [connection, pathname]); // why signing out failed no longer holds
   const spaces = me ? workspacesFor(me) : [];
   const current = workspaceAt(spaces, pathname) ?? spaces[0];
-  const nav = current?.nav ?? [{ to: '/', label: 'Home' }, { to: '/status', label: 'System status' }];
+  const nav = current?.nav ?? [{ to: '/', label: 'Home' }, { to: '/map', label: 'Campus map' }, { to: '/status', label: 'System status' }];
   const link = ({ isActive }: { isActive: boolean }) => `py-2 transition-colors ${isActive ? 'text-ink' : 'text-muted hover:text-ink'}`;
 
+  const full = pathname === '/map'; // the map uses the whole screen
+
   return (
-    <div className="mx-auto flex min-h-dvh max-w-6xl flex-col px-5 sm:px-8">
+    <div className={`flex flex-col ${full ? 'h-dvh' : 'mx-auto min-h-dvh max-w-6xl px-5 sm:px-8'}`}>
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:bg-panel focus:p-3">
         Skip to content
       </a>
-      <header className="border-b border-line">
+      <header className={full ? 'px-5 sm:px-8' : 'border-b border-line'}>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2 py-4 sm:gap-x-4 text-sm">
           <Link to="/" className="display mr-auto text-lg">ATMOS</Link>
           <p role="status" className="flex items-center gap-2 text-muted"><StatusDot tone={tone} />{label}</p>

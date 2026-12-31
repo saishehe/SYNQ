@@ -45,7 +45,7 @@ export function QueuesPage() {
 }
 
 export function StayPage() {
-  const stays = useGet<{ id: string; building: string; room: string; instructions: string | null; from: string; to: string; locationVerified: boolean; latitude: number | null; longitude: number | null }[]>('/me/stay');
+  const stays = useGet<{ id: string; building: string; room: string; instructions: string | null; from: string; to: string; locationVerified: boolean; place: string | null }[]>('/me/stay');
   const invitations = useGet<{ id: string; category: string; event: string | null; days: string[]; needsAccommodation: boolean }[]>('/me/invitations');
   return (
     <Page title="My stay">
@@ -60,9 +60,9 @@ export function StayPage() {
         <Block key={s.id} title={`${s.building}, room ${s.room}`}>
           <p>{span(s.from, s.to)}</p>
           {s.instructions && <p className="mt-2 whitespace-pre-wrap">{s.instructions}</p>}
-          {s.locationVerified && s.latitude !== null
-            ? <p className="mt-2"><a className="underline" target="_blank" rel="noreferrer" href={`https://www.openstreetmap.org/?mlat=${s.latitude}&mlon=${s.longitude}#map=19/${s.latitude}/${s.longitude}`}>Show on map</a></p>
-            : <p className="mt-2 text-sm text-muted">Map directions are not available: this location has not been verified yet. Ask at the help desk.</p>}
+          {s.locationVerified && s.place
+            ? <p className="mt-2"><Link to={`/map?place=${s.place}&to=${s.place}`} className="underline underline-offset-4">Directions on the campus map</Link></p>
+            : <p className="mt-2 text-sm text-muted">Map directions are not available: this location is not on the campus map. Ask at the help desk.</p>}
         </Block>
       ))}
     </Page>

@@ -1,6 +1,7 @@
 import {
   areaPermissions, clubPermissions, departmentPermissions, departments, operationalAreas, permissions, rolePermissions, roles,
 } from '@atmos/contracts';
+import { campus } from '@atmos/contracts/campus';
 import type { ClientBase } from 'pg';
 import { seedWorkflows } from '../modules/workflow/definitions.ts';
 
@@ -51,12 +52,20 @@ export async function seedReference(client: ClientBase): Promise<void> {
     await client.query(`INSERT INTO ledger_accounts (kind)
       SELECT unnest(ARRAY['cash_on_hand','swd_receivable','mock_gateway','ticket_revenue']) ON CONFLICT DO NOTHING`);
     await client.query(`INSERT INTO entry_policies (name) VALUES ('Single entry') ON CONFLICT DO NOTHING`);
-    // Approved prices: Silver ₹500, Gold ₹1,000. A price changed later is kept. Not on sale until Admin or DoPE sets a quantity.
-    await client.query(`INSERT INTO ticket_types (key, name, price_paise) VALUES ('silver', 'Silver', 50000), ('gold', 'Gold', 100000)
-      ON CONFLICT (key) DO UPDATE SET price_paise = excluded.price_paise WHERE ticket_types.price_paise IS NULL`);
+    // Approved: Silver ₹500, Gold ₹1,000, 500 of each. Later changes are kept. Not on sale until DoPE or Super Admin says so.
+    await client.query(`INSERT INTO ticket_types (key, name, price_paise, quantity) VALUES ('silver', 'Silver', 50000, 500), ('gold', 'Gold', 100000, 500)
+      ON CONFLICT (key) DO UPDATE SET price_paise = coalesce(ticket_types.price_paise, excluded.price_paise), quantity = coalesce(ticket_types.quantity, excluded.quantity)
+      WHERE ticket_types.price_paise IS NULL OR ticket_types.quantity IS NULL`);
     await client.query(`INSERT INTO ticket_entitlements (ticket_type_id, scope)
       SELECT t.id, s FROM ticket_types t, unnest(ARRAY['campus','general_events','proshows']) s
       WHERE t.key = 'gold' OR (t.key = 'silver' AND s <> 'proshows') ON CONFLICT DO NOTHING`);
+
+    // The campus map: names and positions the team confirmed (D10). Floor counts were not, so they are not stored as fact.
+    await client.query(`INSERT INTO buildings (map_key, name, osm_type, osm_id, public, verified_by, verified_at)
+      SELECT p->>'key', p->>'name', p->'osm'->>0, (p->'osm'->>1)::bigint, true, $2, $3::timestamptz FROM jsonb_array_elements($1::jsonb) p
+      ON CONFLICT (map_key) DO UPDATE SET name = excluded.name, osm_type = excluded.osm_type, osm_id = excluded.osm_id, verified_by = excluded.verified_by, verified_at = excluded.verified_at
+      WHERE (buildings.name, buildings.osm_id, buildings.verified_at) IS DISTINCT FROM (excluded.name, excluded.osm_id, excluded.verified_at)`,
+      [JSON.stringify(campus.places), campus.confirmed.by, campus.confirmed.on]);
     await client.query('COMMIT');
   } catch (err) {
     await client.query('ROLLBACK');

@@ -14,7 +14,17 @@ For: judges and reviewers. Taken by the browser tests on 31 December 2026.
 |---|---|
 | ![Queue levels reported by two stalls](screenshots/queues-phone.png) | ![Room and key details, with map directions marked unavailable](screenshots/stay-phone.png) |
 
-Waiting times say "Not enough data" and directions are unavailable because ATMOS does not guess either.
+Waiting times say "Not enough data" because ATMOS does not guess. This test room is in a made-up building, so it has no directions.
+
+## Campus map
+
+Directions from the campus gate to LTC Lobby. Layout from OpenStreetMap, confirmed by the team; most building heights are not.
+
+![3D campus map with a walking route](screenshots/campus-map.png)
+
+A guest's own room, on a phone:
+
+![Campus map showing the guest's hostel and room](screenshots/campus-stay-phone.png)
 
 ## At the gate
 

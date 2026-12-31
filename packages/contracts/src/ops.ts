@@ -17,8 +17,10 @@ export const categories = passCategories;
 export const level = z.enum(['low', 'moderate', 'high']);
 
 // Rooms and equipment
-export const spaceBody = z.strictObject({ name: text(80), kind: z.enum(['room', 'auditorium', 'ground', 'other']), capacity: positive });
-export const spacePatch = z.strictObject({ name: text(80).optional(), capacity: positive.optional(), active: z.boolean().optional() });
+/** A numbered place on the campus map, such as B12 */
+export const placeKey = z.string().regex(/^[A-Z]\d{2}$/, 'Choose a place on the map');
+export const spaceBody = z.strictObject({ place: placeKey.optional(), name: text(80), kind: z.enum(['room', 'auditorium', 'ground', 'other']), capacity: positive });
+export const spacePatch = z.strictObject({ /** null takes it off the map */ place: placeKey.nullable().optional(), name: text(80).optional(), capacity: positive.optional(), active: z.boolean().optional() });
 export const reservationBody = range({ spaceId: id, purpose: text(), headcount: positive, equipment: optional(), ...team });
 export const decisionBody = z.strictObject({ decision: z.enum(['approve', 'reject']), note: optional() });
 export const messageBody = z.strictObject({ body: text(1000) });
@@ -28,10 +30,13 @@ export const resourceRequestBody = range({ resourceId: id, quantity: positive, e
 export const incidentBody = z.strictObject({ kind: z.enum(['damaged', 'missing']), quantity: positive, notes: optional() });
 
 // Gates
-export const gateBody = z.strictObject({ name: text(80), categories: z.array(z.enum(categories)).min(1, 'Choose at least one'), congestionPerMinute: positive.optional() });
-export const gatePatch = z.strictObject({ name: text(80).optional(), categories: z.array(z.enum(categories)).min(1).optional(), status: z.enum(['open', 'closed']).optional(),
+export const gateBody = z.strictObject({ place: placeKey.optional(), name: text(80), categories: z.array(z.enum(categories)).min(1, 'Choose at least one'), congestionPerMinute: positive.optional() });
+export const gatePatch = z.strictObject({ place: placeKey.nullable().optional(), name: text(80).optional(), categories: z.array(z.enum(categories)).min(1).optional(), status: z.enum(['open', 'closed']).optional(),
   /** null removes the limit */
   congestionPerMinute: positive.nullable().optional() });
+/** Walking routes DOSH keeps for certain passes, usually during a pro-show */
+export const routeRuleBody = range({ name: text(80), categories: z.array(z.enum(categories)).min(1, 'Choose at least one'),
+  paths: z.array(z.string().regex(/^[A-Z0-9]{1,14}~[A-Z0-9]{1,14}$/)).min(1, 'Choose a route').max(400) });
 export const scannerGroupBody = z.strictObject({ name: text(60) });
 export const festDayBody = range({ label: text(40) });
 export const windowBody = range({ gateId: id, festDayId: id, eventId: id.optional() });

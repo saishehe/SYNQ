@@ -4,6 +4,7 @@ import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { campus, FOOD_AREA, type MapLayers } from '@atmos/contracts/campus';
 import { pino } from 'pino';
 import { io, type Socket } from 'socket.io-client';
 import request from 'supertest';
@@ -394,6 +395,74 @@ describe('bulletins, emergencies and live updates', () => {
   });
 });
 
+describe('campus map', () => {
+  const tag = randomUUID().slice(0, 6);
+  const layers = async (who?: Api) => (who ? await who.get('/map').expect(200) : await request(http).get(url('/public/map')).expect(200)).body as MapLayers;
+  const paths = campus.edges.slice(0, 2).map(([a, b]) => `${a}~${b}`);
+  const reserve = (who: Api, extra = {}) => who.post('/map/routes').send({ name: 'Artist lane', categories: ['gold', 'artist'], paths, from: future(-1), to: future(1), ...extra });
+
+  it('puts every confirmed place in the database, and says which floors are not confirmed by leaving them out', async () => {
+    const { places, floors } = await one('SELECT count(map_key)::int AS places, count(floors)::int AS floors FROM buildings WHERE verified_at IS NOT NULL');
+    expect(places).toBe(campus.places.length);
+    expect(floors).toBe(0);
+  });
+
+  it('sends each person only the layers they may see', async () => {
+    const extra = async (who?: Api) => Object.keys(await layers(who)).filter((k) => !['now', 'events', 'food', 'gates', 'routes'].includes(k)).sort();
+    expect(await extra()).toEqual([]);
+    for (const who of [u.student, u.vendor, u.guard, u.club]) expect(await extra(who)).toEqual([]);
+    expect(await extra(u.guest)).toEqual(['stay']);
+    expect(await extra(u.controlz)).toEqual(['resources', 'rooms']);
+    expect(await extra(u.dosh)).toEqual(['accommodation', 'mayReserveRoutes', 'security']);
+    expect(await extra(u.admin)).toEqual(['accommodation', 'mayReserveRoutes', 'resources', 'rooms', 'security']);
+  });
+
+  it('never sends a name, an email or a draft event to the public', async () => {
+    const text = JSON.stringify(await layers());
+    expect(text).not.toContain('@');
+    const drafts = (await pool.query(`SELECT title FROM events WHERE status <> 'published'`)).rows as { title: string }[];
+    expect(drafts.length).toBeGreaterThan(0);
+    const published = new Set((await pool.query(`SELECT title FROM events WHERE status = 'published'`)).rows.map((r) => r.title));
+    for (const { title } of drafts) if (!published.has(title)) expect(text).not.toContain(title);
+  });
+
+  it('shows gates, rooms and stalls at the place chosen for them', async () => {
+    const gate = (await u.dosh.post('/gates').send({ name: `North ${tag}`, categories: ['student'], place: 'G01' }).expect(201)).body.id;
+    const room = (await u.controlz.post('/spaces').send({ name: `Hall ${tag}`, kind: 'room', capacity: 9, place: 'A01' }).expect(201)).body.id;
+    const at = async () => { const d = await layers(u.admin); return [d.gates.find((g) => g.id === gate)?.place, d.rooms!.find((r) => r.id === room)?.place]; };
+    expect(await at()).toEqual(['G01', 'A01']);
+    await u.dosh.patch(`/gates/${gate}`).send({ place: null }).expect(204);
+    await u.controlz.patch(`/spaces/${room}`).send({ capacity: 10 }).expect(204); // leaves its place alone
+    expect(await at()).toEqual([null, 'A01']);
+    await u.dosh.patch(`/gates/${gate}`).send({ place: 'Z99' }).expect(404);
+
+    const [stall] = (await layers()).food;
+    expect(stall).toMatchObject({ place: FOOD_AREA, ownPlace: false });
+    await u.admin.patch(`/admin/vendors/${stall!.id}`).send({ place: 'V02' }).expect(204);
+    expect((await layers()).food.find((f) => f.id === stall!.id)).toMatchObject({ place: 'V02', ownPlace: true });
+    await u.admin.patch(`/admin/vendors/${stall!.id}`).send({ place: null }).expect(204);
+    await u.admin.patch(`/admin/vendors/${stall!.id}`).send({}).expect(400);
+  });
+
+  it('lets DOSH keep a route for some passes, and open it again', async () => {
+    await reserve(u.student).expect(403);
+    await reserve(u.dope).expect(403);
+    await reserve(u.dosh, { paths: ['N1~NOWHERE'] }).expect(422);
+    await reserve(u.dosh, { paths: ["x'; --"] }).expect(400);
+    await reserve(u.dosh, { from: future(-3), to: future(-2) }).expect(422);
+    await reserve(u.dosh, { categories: [] }).expect(400);
+    const { body } = await reserve(u.dosh).expect(201);
+    const open = async (who?: Api) => (await layers(who)).routes.find((r) => r.id === body.id)?.open;
+    expect([await open(), await open(u.student), await open(u.vendor), await open(u.guard), await open(u.dosh)]).toEqual([false, false, false, true, true]);
+    const forStudents = (await reserve(u.dosh, { categories: ['student'] }).expect(201)).body.id;
+    expect((await layers(u.student)).routes.find((r) => r.id === forStudents)?.open).toBe(true);
+    await u.student.delete(`/map/routes/${body.id}`).expect(403);
+    for (const route of [body.id, forStudents]) await u.dosh.delete(`/map/routes/${route}`).expect(204);
+    await u.dosh.delete(`/map/routes/${body.id}`).expect(404);
+    expect(await open()).toBeUndefined();
+  });
+});
+
 describe('helpdesk', () => {
   const png = Buffer.from('89504e470d0a1a0a0000000d4948445200000001000000010806000000', 'hex');
   const raise = (who: Api, category: string, extra = {}) =>
@@ -432,6 +501,6 @@ describe('helpdesk', () => {
   it('keeps every change in the audit log', async () => {
     const actions = (await pool.query('SELECT DISTINCT action FROM audit_logs')).rows.map((r) => r.action);
     expect(actions).toEqual(expect.arrayContaining(['room.approve', 'resource.approve', 'gate.create', 'wallet.refill_cash',
-      'event.publish', 'proshow.quota', 'accommodation.allocate', 'emergency.broadcast', 'helpdesk.update', 'menu.remove']));
+      'event.publish', 'proshow.quota', 'accommodation.allocate', 'emergency.broadcast', 'helpdesk.update', 'menu.remove', 'map.route_reserve', 'map.route_end']));
   });
 });

@@ -3,6 +3,7 @@ import { Button, Field, Form, Range, Select, TextArea } from '../../design/Form.
 import { Problem } from '../../design/Notice.tsx';
 import { Block, Page } from '../../design/Page.tsx';
 import { span, times } from '../../lib/format.ts';
+import { hostels } from '../campus/PlaceSelect.tsx';
 import { categoryNames } from '../passes/shared.ts';
 import { useChange, useGet } from './shared.ts';
 
@@ -44,7 +45,8 @@ export function AccommodationPage() {
         <Form submit="Add room" reset onSubmit={(v) => change.run('POST', '/accommodation/units', {
           buildingName: v.buildingName ?? '', roomLabel: v.roomLabel ?? '', capacity: Number(v.capacity), instructions: v.instructions,
         })}>
-          <Field label="Building name" name="buildingName" hint="Use the official name. It stays marked unverified until confirmed." />
+          <Field label="Building name" name="buildingName" list="hostels" hint="Choose a hostel from the list so guests get directions. Other names have no map place." />
+          <datalist id="hostels">{hostels.map((h) => <option key={h} value={h} />)}</datalist>
           <Field label="Room" name="roomLabel" />
           <Field label="Beds" name="capacity" type="number" min={1} />
           <TextArea label="Arrival instructions for the guest (optional)" name="instructions" />

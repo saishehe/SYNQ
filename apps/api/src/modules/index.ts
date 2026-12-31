@@ -9,6 +9,7 @@ import { festRoutes } from './fest/routes.ts';
 import { financeRoutes } from './finance/routes.ts';
 import { gateRoutes } from './gates/routes.ts';
 import { invitationRoutes } from './invitations/routes.ts';
+import { mapRoutes } from './map/routes.ts';
 import { passRoutes } from './passes/routes.ts';
 import { paymentRoutes } from './payments/routes.ts';
 import { resourceRoutes } from './resources/routes.ts';
@@ -26,4 +27,4 @@ import { workspaceRoutes } from './workspaces/routes.ts';
 export const allRoutes = (deps: ModuleDeps): Route[] =>
   [authRoutes, adminRoutes, vendorRoutes, workspaceRoutes, spaceRoutes, resourceRoutes, gateRoutes, scheduleRoutes,
     walletRoutes, paymentRoutes, financeRoutes, eventRoutes, attendeeRoutes, accommodationRoutes, commsRoutes, workflowRoutes,
-    ticketRoutes, invitationRoutes, passRoutes, commandRoutes, festRoutes].flatMap((module) => module(deps));
+    ticketRoutes, invitationRoutes, passRoutes, commandRoutes, festRoutes, mapRoutes].flatMap((module) => module(deps));

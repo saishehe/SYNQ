@@ -5,7 +5,7 @@ import { holds, type Principal } from '../../core/principal.ts';
 import { route, type Route } from '../../core/routes.ts';
 import type { Database } from '../../db/client.ts';
 import type { ModuleDeps } from '../deps.ts';
-import { asTeam, forbidden, found, holdersOf, idParam, log, myTeams, notify, range, rows, rule, tx, workflowOf } from '../shared.ts';
+import { asTeam, forbidden, found, holdersOf, idParam, log, myTeams, notify, placeId, range, rows, rule, tx, workflowOf } from '../shared.ts';
 import { startWorkflow } from '../workflow/engine.ts';
 import { decideReservation, mayDecide, releaseReservation, roomListChanged, roomsChanged } from './service.ts';
 
@@ -48,7 +48,7 @@ export function spaceRoutes({ db }: ModuleDeps): Route[] {
       method: 'get', path: '/spaces', policy: { kind: 'permission', permission: 'rooms.request' },
       handler: async ({ principal }) => {
         const manager = holds(principal, 'rooms.manage');
-        const list = await rows(db, sql`SELECT s.id, s.name, s.kind, s.capacity, s.active,
+        const list = await rows(db, sql`SELECT s.id, s.name, s.kind, s.capacity, s.active, (SELECT map_key FROM buildings WHERE id = s.building_id) AS place,
           now_r.id IS NOT NULL AS occupied, now_r.team AS "usedBy", now_r.until
           FROM spaces s LEFT JOIN LATERAL (
             SELECT r.id, coalesce(c.name, d.name, u.full_name) AS team, upper(r.during) AS until FROM reservations r
@@ -72,7 +72,7 @@ export function spaceRoutes({ db }: ModuleDeps): Route[] {
       method: 'post', path: '/spaces', policy: { kind: 'permission', permission: 'rooms.manage' }, body: spaceBody,
       handler: ({ body, principal, req, res }) => tx(db, async (trx) => {
         if (body.kind === 'auditorium' && !holds(principal, 'auditorium.allocate')) throw forbidden();
-        const row = await found(trx, sql`INSERT INTO spaces (name, kind, capacity) VALUES (${body.name}, ${body.kind}, ${body.capacity}) RETURNING id`, 'Room');
+        const row = await found(trx, sql`INSERT INTO spaces (name, kind, capacity, building_id) VALUES (${body.name}, ${body.kind}, ${body.capacity}, ${await placeId(trx, body.place)}) RETURNING id`, 'Room');
         await log(trx, req, principal, 'room.create', 'space', row.id);
         await roomListChanged(trx);
         res.status(201);
@@ -85,7 +85,8 @@ export function spaceRoutes({ db }: ModuleDeps): Route[] {
         const space = await found(trx, sql`SELECT kind FROM spaces WHERE id = ${params.id} FOR UPDATE`, 'Room');
         if (!mayDecide(principal, space.kind)) throw forbidden();
         await sql`UPDATE spaces SET name = coalesce(${body.name ?? null}, name), capacity = coalesce(${body.capacity ?? null}::int, capacity),
-          active = coalesce(${body.active ?? null}::boolean, active) WHERE id = ${params.id}`.execute(trx);
+          active = coalesce(${body.active ?? null}::boolean, active)
+          ${body.place === undefined ? sql`` : sql`, building_id = ${await placeId(trx, body.place)}`} WHERE id = ${params.id}`.execute(trx);
         await log(trx, req, principal, 'room.update', 'space', params.id, body);
         await roomListChanged(trx);
       }),

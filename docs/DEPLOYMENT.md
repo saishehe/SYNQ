@@ -61,6 +61,35 @@ Node.js 24.7 or later and PostgreSQL 17 are needed.
 4. Start it with `npm start`, and wait for `/health/ready` to answer 200.
 5. Sign in with the one-time password. ATMOS asks for a new one before anything else.
 
+## Step by step on Render
+
+A suggestion, **not yet tried**. Render offers all that ATMOS needs: WebSockets, disks, PostgreSQL 17 with `btree_gist`, HTTPS, and a Singapore region. Its [prices](https://render.com/pricing) on 31 Dec 2026: from $7 a month for the app, $6 for the database, $0.25 for each GB of disk and $0.30 for each GB of database storage. About $14 a month in all.
+
+The free plan is enough for a short demonstration only: the app sleeps after 15 minutes without visitors and takes about a minute to wake, uploaded images are lost at each restart, and the database [is deleted](https://render.com/docs/free) some time after 30 days.
+
+1. **Database.** On [render.com](https://render.com), choose **New → Postgres**. Version **17**, region **Singapore**. When it is ready, copy the *Internal* and the *External* database URL.
+2. **App role.** The app must not use the owner's login. On your Mac, with the External URL and a new password (`openssl rand -hex 24`):
+
+   ```bash
+   /opt/homebrew/opt/postgresql@17/bin/psql "EXTERNAL_URL" -c "CREATE ROLE atmos_app LOGIN PASSWORD 'NEW_PASSWORD'"
+   ```
+
+   Render does not say whether its user may create roles. If this is refused, stop: ATMOS relies on this limit.
+3. **Tables and first admin.** Still on your Mac, in the ATMOS folder. `admin:create` prints a one-time password:
+
+   ```bash
+   export MIGRATION_DATABASE_URL="EXTERNAL_URL?sslmode=require"
+   npm run db:migrate && npm run db:seed && npm run admin:create -- name@domain "Full Name"
+   ```
+
+   Close that terminal window afterwards, so later commands use your own database again.
+4. **App.** Choose **New → Web Service** and connect the GitHub repository. Region **Singapore**. Build command `npm ci --include=dev && npm run build`. Start command `npm start`. Health check path `/health/ready`.
+5. **Disk** (paid plan). Mount path `/data`, 1 GB.
+6. **Environment variables.** `NODE_ENV=production`, `NODE_VERSION=26.13.0`, `TRUST_PROXY=1`, `UPLOAD_DIR=/data/uploads`, `WEB_ORIGIN=` the address Render shows, `STUDENT_EMAIL_DOMAIN=hyderabad.bits-pilani.ac.in`, `PASS_KEY_VERSION=1`, and new values for `JWT_SECRET` and `PASS_SIGNING_KEY` (commands below). `DATABASE_URL` is the *Internal* URL with the name and password replaced by `atmos_app` and its password.
+7. **Check.** Open the address, sign in as the admin, and work through the smoke test under [Release](#release).
+
+With a disk, Render stops the app for a moment at each release. Release outside fest hours.
+
 ## Changing the pass signing key
 
 1. Make a key: `node -e "console.log(require('node:crypto').generateKeyPairSync('ed25519').privateKey.export({format:'der',type:'pkcs8'}).toString('base64'))"`

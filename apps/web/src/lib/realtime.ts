@@ -6,9 +6,11 @@ import { useOnline } from './online.ts';
 
 export type LiveState = 'connecting' | 'online' | 'offline';
 
+/** Whether the current connection was opened by someone signed in. */
+let known = false;
 const socket: Socket<ServerToClientEvents, ClientToServerEvents> = io({
   autoConnect: false,
-  auth: (cb) => cb(getToken() ? { token: getToken() } : {}),
+  auth: (cb) => { known = !!getToken(); cb(known ? { token: getToken() } : {}); },
 });
 let state: LiveState = 'connecting';
 const listeners = new Set<() => void>();
@@ -39,6 +41,11 @@ export const isLive = () => navigator.onLine && state === 'online';
 /** Opens a new connection, so the server assigns rooms for whoever is signed in now. */
 export function reconnect() {
   socket.disconnect().connect();
+}
+
+/** After a page reload the connection can open before the session is restored. Without this it would never hear of changes. */
+export function identify() {
+  if (socket.active && !known) reconnect();
 }
 
 /** `onChange` runs when access changed or the server closed the connection. */

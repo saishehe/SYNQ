@@ -17,8 +17,9 @@ The hackathon requires AI use to be disclosed. Updated at each milestone.
 | 30 Dec 2026 | Claude Code (Claude Opus 5.6) | Admin Command Centre: live figures, department views, charts, automatic alerts and search, with accuracy and access tests | Migration 0013, command module, screens and tests |
 | 30–31 Dec 2026 | Claude Code (Claude Opus 5.6) | Campus verification checklist for the team to fill in; integration and quality pass over the whole platform | `docs/CAMPUS_VERIFICATION.md` with a numbered drawing; public home page; fixes to live updates, outage handling, request limits, late cash refills and the guard's screen; outage, server-kill, load and restore tests; reference documents generated from the code |
 | 31 Dec 2026 | Claude Code (Claude Opus 5.6) | Apply the team's student email domain and ticket prices; prepare the Git repository | Configuration, price seed and tests |
+| 31 Dec 2026 | Claude Code (Claude Opus 5.6) | Campus map: 3D Digital Twin, 2D version, directions, live layers and routes kept by DOSH, from the team's confirmed answers | Migration 0014, campus data script, map module, screens and tests; fixed live updates stopping after a page reload. Added libraries `three` and `@react-three/fiber` (MIT) |
 
-The project team made decisions D1–D10. The AI wrote the code and documents above.
+The project team made decisions D1–D10 and confirmed the campus facts. The AI wrote the code and documents above.
 
 **Other sources:** campus map data © OpenStreetMap contributors (ODbL).
 

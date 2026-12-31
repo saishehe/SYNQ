@@ -2,7 +2,7 @@
 
 # API reference
 
-For: developers. 236 routes under `/api/v1`, listed from the code. What each rule means, and the extra ownership checks, are in [ACCESS_CONTROL.md](ACCESS_CONTROL.md). Who holds which permission is in [PERMISSIONS.md](PERMISSIONS.md).
+For: developers. 240 routes under `/api/v1`, listed from the code. What each rule means, and the extra ownership checks, are in [ACCESS_CONTROL.md](ACCESS_CONTROL.md). Who holds which permission is in [PERMISSIONS.md](PERMISSIONS.md).
 
 ## Rules for every route
 
@@ -34,6 +34,7 @@ For: developers. 236 routes under `/api/v1`, listed from the code. What each rul
 | Route | Who | Input |
 |---|---|---|
 | `GET /public/fest` | Anyone |  |
+| `GET /public/map` | Anyone |  |
 
 ## Accounts and sessions
 
@@ -58,7 +59,7 @@ For: developers. 236 routes under `/api/v1`, listed from the code. What each rul
 | `POST /admin/guards` | `users.manage` | `email: text up to 254`<br>`fullName: text up to 100`<br>`phone?: text` |
 | `GET /admin/vendors` | `vendors.manage` |  |
 | `POST /admin/vendors` | `vendors.manage` | `email: text up to 254`<br>`fullName: text up to 100`<br>`phone?: text`<br>`stallName: text up to 80`<br>`stallCode: text` |
-| `PATCH /admin/vendors/:id` | `vendors.manage` | `status: "active" or "paused" or "closed"` |
+| `PATCH /admin/vendors/:id` | `vendors.manage` | `status?: "active" or "paused" or "closed"`<br>`place?: text or null` |
 | `GET /admin/departments` | `users.manage` |  |
 | `GET /admin/clubs` | `users.manage` |  |
 | `POST /admin/clubs` | `users.manage` | `name: text up to 80`<br>`description?: text up to 500` |
@@ -103,8 +104,8 @@ For: developers. 236 routes under `/api/v1`, listed from the code. What each rul
 |---|---|---|
 | `GET /spaces` | `rooms.request` |  |
 | `GET /spaces/calendar` | `rooms.request` | Query: `from: time`<br>`to: time` |
-| `POST /spaces` | `rooms.manage` | `name: text up to 80`<br>`kind: "room" or "auditorium" or "ground" or "other"`<br>`capacity: integer from 1 to 100000` |
-| `PATCH /spaces/:id` | `rooms.manage` | `name?: text up to 80`<br>`capacity?: integer from 1 to 100000`<br>`active?: yes/no` |
+| `POST /spaces` | `rooms.manage` | `place?: text`<br>`name: text up to 80`<br>`kind: "room" or "auditorium" or "ground" or "other"`<br>`capacity: integer from 1 to 100000` |
+| `PATCH /spaces/:id` | `rooms.manage` | `place?: text or null`<br>`name?: text up to 80`<br>`capacity?: integer from 1 to 100000`<br>`active?: yes/no` |
 | `GET /reservations/mine` | `rooms.request` |  |
 | `GET /reservations` | `rooms.manage` |  |
 | `POST /reservations` | `rooms.request` | `from: time`<br>`to: time`<br>`spaceId: ID`<br>`purpose: text up to 200`<br>`headcount: integer from 1 to 100000`<br>`equipment?: text up to 500`<br>`teamKind: "self" or "department" or "club"`<br>`teamId?: ID` |
@@ -172,8 +173,8 @@ For: developers. 236 routes under `/api/v1`, listed from the code. What each rul
 |---|---|---|
 | `GET /guard/assignments` | `scans.submit` |  |
 | `GET /gates` | `gates.read` |  |
-| `POST /gates` | `gates.manage` | `name: text up to 80`<br>`categories: list of "student" or "silver" or "gold" or "performer" or "artist" or "vip" or "visitor"`<br>`congestionPerMinute?: integer from 1 to 100000` |
-| `PATCH /gates/:id` | `gates.manage` | `name?: text up to 80`<br>`categories?: list of "student" or "silver" or "gold" or "performer" or "artist" or "vip" or "visitor"`<br>`status?: "open" or "closed"`<br>`congestionPerMinute?: integer from 1 to 100000 or null` |
+| `POST /gates` | `gates.manage` | `place?: text`<br>`name: text up to 80`<br>`categories: list of "student" or "silver" or "gold" or "performer" or "artist" or "vip" or "visitor"`<br>`congestionPerMinute?: integer from 1 to 100000` |
+| `PATCH /gates/:id` | `gates.manage` | `place?: text or null`<br>`name?: text up to 80`<br>`categories?: list of "student" or "silver" or "gold" or "performer" or "artist" or "vip" or "visitor"`<br>`status?: "open" or "closed"`<br>`congestionPerMinute?: integer from 1 to 100000 or null` |
 | `POST /gates/:id/scanner-groups` | `gates.manage` | `name: text up to 60` |
 | `GET /fest-days` | Any signed-in user |  |
 | `POST /fest-days` | `gates.manage` | `from: time`<br>`to: time`<br>`label: text up to 40` |
@@ -349,3 +350,6 @@ For: developers. 236 routes under `/api/v1`, listed from the code. What each rul
 | `GET /helpdesk/tickets/:id` | Any signed-in user |  |
 | `POST /helpdesk/tickets/:id/comments` | Any signed-in user | `body: text up to 2000`<br>`internal?: yes/no` |
 | `PATCH /helpdesk/tickets/:id` | Any signed-in user | `status?: "open" or "in_progress" or "waiting" or "resolved" or "closed"`<br>`priority?: "low" or "normal" or "high" or "urgent"`<br>`resolution?: text up to 2000` |
+| `GET /map` | Any signed-in user |  |
+| `POST /map/routes` | `gates.manage` | `from: time`<br>`to: time`<br>`name: text up to 80`<br>`categories: list of "student" or "silver" or "gold" or "performer" or "artist" or "vip" or "visitor"`<br>`paths: list of text, up to 400` |
+| `DELETE /map/routes/:id` | `gates.manage` |  |

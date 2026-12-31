@@ -29,7 +29,7 @@ Full text is in the last section of [PROJECT_SPEC.md](../PROJECT_SPEC.md).
 | # | Question | Default if unanswered | Needed by |
 |---|---|---|---|
 | Q1 | Submission deadline | Full milestone order | Now: it decides what to cut |
-| Q2 | Ticket quantities (prices are Silver ₹500, Gold ₹1,000; the rules in 8a are approved) | Not on sale until set | M5 |
+| Q2 | Answered 31 Dec: 500 Silver at ₹500, 500 Gold at ₹1,000 | Off sale until DoPE or Super Admin starts sales | – |
 | Q4 | Hosting provider | Provider-neutral setup | M9 |
 
 ---
@@ -290,7 +290,7 @@ Key: **M** manage · **A** approve · **R** read · **Q** request · **O** own r
 | Workflow templates | M | – | – | – | – | – | – | – | – | – | – |
 | Command Centre, audit log | R | – | – | – | – | – | – | – | – | – | – |
 
-A POR is also a student, so they keep their attendee rights in the attendee workspace. Super Admin owns every unassigned area (accommodation, lost and found, registration, general help) and can delegate it (D7). Guard rows return only category, initials and scan data.
+A POR is also a student, so they keep their attendee rights in the attendee workspace. Super Admin owns every unassigned area (lost and found, registration, general help) and can delegate it (D7). Guard rows return only category, initials and scan data.
 
 Department columns show the most a member can be granted, not what every member receives.
 
@@ -650,7 +650,7 @@ The first five are checked every 10 seconds.
 
 ### Campus data: what is available
 
-Source: OpenStreetMap, 30 Dec 2026. Under D10 this is evidence to be confirmed, not verified fact. Checklist: [CAMPUS_VERIFICATION.md](CAMPUS_VERIFICATION.md).
+Source: OpenStreetMap, 30 Dec 2026. The team confirmed the names, layout, services and paths on 31 Dec 2026; floor counts, gate names and accessibility are still open. Answers: [CAMPUS_VERIFICATION.md](CAMPUS_VERIFICATION.md).
 
 | Finding | Consequence |
 |---|---|
@@ -661,16 +661,16 @@ Source: OpenStreetMap, 30 Dec 2026. Under D10 this is evidence to be confirmed, 
 | Eleven academic block labels (Block-A to K) inside two outlines, and six hostel labels inside two more; which part is which is unknown | **Covered by the checklist** |
 | 2 gates, both unnamed. No washrooms, ramps, lifts, step-free routes or links between buildings are mapped | **Covered by the checklist** |
 
-Every building, gate and path has a `verified` flag with who confirmed it and when. Unverified items are drawn as muted outlines marked "Unverified" and are excluded from search results and routes.
+Each place has a row in `buildings` with who confirmed it and when. Buildings without a name are drawn darker, say so when opened, and are left out of search. A floor count appears only where the map has one, marked "not confirmed".
 
-Label shown in the interface: *"Schematic model. Layout from OpenStreetMap; unverified items are marked."* OpenStreetMap attribution is required by its licence. Names are never guessed. Room lists will be demo data until a real list is supplied.
+Label shown in the interface: *"Schematic model. Building heights are not confirmed."* OpenStreetMap attribution is required by its licence. Names are never guessed. Room lists will be demo data until a real list is supplied.
 
 ### Rendering
 
 - A build script turns map data into a versioned `campus.json` in local metres. The 3D view, 2D map and routing all use this file, so they cannot disagree.
-- React Three Fiber scene: extruded footprints, merged static geometry, instanced trees and lights, edge glow, one shadow light. Bloom on high-quality mode only.
+- React Three Fiber scene: extruded footprints, merged static geometry, edge lines, one shadow light worked out once. No trees or lamps: their positions are not known.
 - Style: dark architectural model at dusk. Buildings are matte; light is used only for selection, live events and data layers.
-- Recognition comes from real layout, paths, grounds and extra modelling effort on the auditorium, library and main academic buildings.
+- Recognition comes from the real layout, paths and grounds. No building has invented detail.
 - Camera: orbit, pan and zoom with limits; smooth fly-to on selection; touch gestures.
 
 | Layer | Public | Restricted |
@@ -678,10 +678,12 @@ Label shown in the interface: *"Schematic model. Layout from OpenStreetMap; unve
 | Events, Food | Everyone | – |
 | Crowd | Level and "reported/estimated" label | Counts: DOSH, Admin |
 | Security | Gate name and hours; own gate | Deployments: DOSH, Admin |
-| Accommodation | Own allocation only | All: Admin |
+| Accommodation | Own allocation only | All: DOSH, Admin |
 | Rooms, Resources | – | Controlz, Admin |
 
 The server returns only permitted layer data. The client never receives and hides restricted data.
+
+**Kept routes:** DOSH reserves a walking route for chosen pass types and times. Others are led around it, and told when no way is left. The map cannot stop anyone, so guards are still needed.
 
 **Routing:** shortest path over confirmed walking paths, computed on the device, so it works offline. Without GPS, the user picks a starting place. Location never leaves the device.
 

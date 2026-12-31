@@ -7,7 +7,7 @@ import { span, times, when, words } from '../../lib/format.ts';
 import { useChange, useGet } from '../admin/shared.ts';
 import { Track } from '../work/shared.tsx';
 
-export interface Space { id: string; name: string; kind: string; capacity: number; active: boolean; occupied: boolean; usedBy: string | null; until: string | null }
+export interface Space { id: string; place: string | null; name: string; kind: string; capacity: number; active: boolean; occupied: boolean; usedBy: string | null; until: string | null }
 export interface Reservation { id: string; space: string; kind: string; purpose: string; headcount: number; equipment: string | null; status: string; from: string; to: string; note: string | null; team: string; workflowId?: string | null }
 export interface Team { kind: 'self' | 'department' | 'club'; id?: string }
 

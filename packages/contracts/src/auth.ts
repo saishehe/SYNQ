@@ -26,7 +26,8 @@ export const vendorBody = z.strictObject({
   stallCode: z.string().trim().toUpperCase().regex(/^[A-Z0-9-]{2,12}$/, 'Use 2 to 12 letters, digits or hyphens'),
 });
 export const userStatusBody = z.strictObject({ status: z.enum(['active', 'suspended']) });
-export const vendorStatusBody = z.strictObject({ status: z.enum(['active', 'paused', 'closed']) });
+export const vendorStatusBody = z.strictObject({ status: z.enum(['active', 'paused', 'closed']).optional(), /** null: with the other fest stalls */ place: z.string().regex(/^[A-Z]\d{2}$/).nullable().optional() })
+  .refine((v) => v.status !== undefined || v.place !== undefined, 'Nothing to change');
 export const clubBody = z.strictObject({ name: z.string().trim().min(2).max(80), description: z.string().trim().max(500).optional() });
 export const membershipBody = z.strictObject({
   kind: z.enum(['department', 'club']), targetId: uuid, userId: uuid, title, permissions: z.array(z.string()).max(60),

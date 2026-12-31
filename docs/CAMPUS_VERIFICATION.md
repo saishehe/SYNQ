@@ -1,8 +1,32 @@
 # Campus Verification Checklist
 
-For: anyone who can confirm facts about the BITS Pilani Hyderabad campus. **The Digital Twin and campus map (milestone M6) will not be built until this is answered.**
+For: anyone who can confirm facts about the BITS Pilani Hyderabad campus. **The main questions were answered on 31 Dec 2026, and the campus map was built from the answers.** The tables below list what is still open.
 
-**Nothing below is confirmed.** The "Map says" columns come from OpenStreetMap (30 Dec 2026, © OpenStreetMap contributors, ODbL). Volunteers wrote them and they may be wrong or old. They are here so you can correct something rather than start from nothing.
+## Answers from the team, 31 Dec 2026
+
+| # | Question | Answer | On the map |
+|---|---|---|---|
+| 1 | Official building names | The names given here are correct | All named places are shown and can be searched |
+| 2 | Hostels | The names are correct. **DOSH decides** which hostels take guests | DOSH now manages accommodation |
+| 3 | Auditorium and pro-shows | The auditorium has no official name. Pro-shows are at **Library Lawns** | Shown as "Auditorium". Library Lawns is shown beside the Library, because its edges are not known |
+| 4 | Gates | Visitors can use any gate | Both mapped gates are shown, by number |
+| 5 | Registration, medical help, food stalls and the rest | All at **LTC Lobby, F Block** | Shown there. A stall can be given its own place |
+| 6 | Layout of the drawing | Correct | Used as it is |
+| 7 | Paths | Visitors can use any path. During a pro-show DOSH keeps some routes for some people | DOSH keeps routes on the map |
+
+### Still not confirmed
+
+- **Floor counts.** The map has a few from volunteers and marks them. All other buildings are drawn at one made-up height and say so.
+- The exact area of Library Lawns, and whether the open-air stage **V02** is on it.
+- Names of the gates, and any gate missing from the map.
+- Washrooms, visitor parking, ramps, lifts and step-free routes. The map never calls a route step-free.
+- Buildings without a name (section 10). They are drawn plainly and are not in the search.
+
+To add an answer: put it in `scripts/campus/answers.json`, run `python3 scripts/campus/build.py`, then `npm run db:seed`.
+
+## About the tables
+
+The "Map says" columns come from OpenStreetMap (30 Dec 2026, © OpenStreetMap contributors, ODbL). Volunteers wrote them and they may be wrong or old. They are here so you can correct something rather than start from nothing.
 
 ## How to answer
 
@@ -13,7 +37,7 @@ For: anyone who can confirm facts about the BITS Pilani Hyderabad campus. **The 
 
 ### Shortest useful answer
 
-The first version of the Digital Twin can start with these. The rest can follow.
+Answered on 31 Dec, except floor counts and gate names:
 
 1. Official names and floor counts of the academic blocks (section 2).
 2. Which hostel is which, and which buildings host guests (section 3).
@@ -342,6 +366,6 @@ Only fill in those that matter for the fest. Unnamed buildings will be drawn as 
 
 | Sections | Confirmed by | Role | Date |
 |---|---|---|---|
-| 1–4 Buildings and venues |  |  |  |
-| 5–7 Gates and services |  |  |  |
-| 8–9 Layout, paths and accessibility |  |  |  |
+| 1–4 Buildings and venues (names and use, not floors) | ATMOS team, in chat |  | 31 Dec 2026 |
+| 5–7 Gates and services (use, not gate names, parking or washrooms) | ATMOS team, in chat |  | 31 Dec 2026 |
+| 8–9 Layout and paths (not accessibility) | ATMOS team, in chat |  | 31 Dec 2026 |

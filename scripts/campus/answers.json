@@ -1,0 +1,57 @@
+{
+  "confirmed": {
+    "by": "ATMOS team",
+    "on": "2026-12-31",
+    "what": [
+      "names",
+      "layout",
+      "gates",
+      "paths",
+      "services"
+    ]
+  },
+  "places": {
+    "B07": {
+      "name": "Auditorium",
+      "note": "It has no official name.",
+      "priority": 1
+    },
+    "L05": {
+      "note": "In F Block.",
+      "services": [
+        "Registration",
+        "Medical help",
+        "Food stalls",
+        "Security and other fest desks"
+      ],
+      "priority": 1
+    },
+    "L02": {
+      "name": "Library",
+      "priority": 1
+    },
+    "G01": {
+      "note": "Open to visitors. It has no name on the map.",
+      "priority": 1
+    },
+    "G02": {
+      "note": "Open to visitors. It has no name on the map.",
+      "priority": 1
+    },
+    "B66": {
+      "priority": 1
+    },
+    "V25": {
+      "name": "BPHC Cricket Ground"
+    }
+  },
+  "added": [
+    {
+      "key": "X01",
+      "name": "Library Lawns",
+      "kind": "ground",
+      "beside": "L02",
+      "note": "Pro-shows are held here. The exact edges of the lawns are not confirmed, so the marker stands at the Library."
+    }
+  ]
+}

@@ -34,6 +34,7 @@ export const routes: RouteObject[] = [{
   children: [
     { index: true, Component: HomePage },
     { path: 'status', lazy: async () => ({ Component: (await import('../features/system/StatusPage.tsx')).StatusPage }) },
+    { path: 'map', lazy: async () => ({ Component: (await import('../features/campus/CampusPage.tsx')).CampusPage }) },
     { path: 'login', Component: LoginPage },
     { path: 'register', Component: RegisterPage },
     { element: <RequireAccess allow={() => true} />, children: [{ path: 'profile', Component: ProfilePage }] },

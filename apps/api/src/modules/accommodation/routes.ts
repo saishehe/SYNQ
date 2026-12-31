@@ -19,7 +19,7 @@ export function accommodationRoutes({ db }: ModuleDeps): Route[] {
       method: 'post', path: '/accommodation/units', policy: manage, body: unitBody,
       handler: ({ body, principal, req, res }) => tx(db, async (trx) => {
         // Entered by hand and not verified against the campus until confirmed (decision D10).
-        const building = await first<{ id: string }>(trx, sql`SELECT id FROM buildings WHERE lower(name) = lower(${body.buildingName})`)
+        const building = await first<{ id: string }>(trx, sql`SELECT id FROM buildings WHERE lower(name) = lower(${body.buildingName}) ORDER BY map_key IS NULL LIMIT 1`)
           ?? await found<{ id: string }>(trx, sql`INSERT INTO buildings (name) VALUES (${body.buildingName}) RETURNING id`, 'Building');
         const unit = await found(trx, sql`INSERT INTO accommodation_units (building_id, room_label, capacity, instructions)
           VALUES (${building.id}, ${body.roomLabel}, ${body.capacity}, ${body.instructions ?? null}) RETURNING id`, 'Room');
@@ -69,7 +69,7 @@ export function accommodationRoutes({ db }: ModuleDeps): Route[] {
     route({
       method: 'get', path: '/me/stay', policy: { kind: 'permission', permission: 'accommodation.own' },
       handler: ({ principal }) => rows(db, sql`SELECT a.id, b.name AS building, u.room_label AS room, u.instructions,
-        lower(a.during) AS "from", upper(a.during) AS "to", b.verified_at IS NOT NULL AS "locationVerified", b.latitude, b.longitude
+        lower(a.during) AS "from", upper(a.during) AS "to", b.verified_at IS NOT NULL AS "locationVerified", b.map_key AS place
         FROM accommodation_allocations a JOIN accommodation_units u ON u.id = a.unit_id JOIN buildings b ON b.id = u.building_id
         WHERE a.guest_id = ${principal.userId} AND a.cancelled_at IS NULL AND upper(a.during) > now() ORDER BY lower(a.during)`),
     }),

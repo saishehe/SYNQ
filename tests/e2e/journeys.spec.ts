@@ -76,7 +76,7 @@ test('a pro-show gets places, gates and a guard; a student claims one and is adm
   const [title, gateName, guardName, band] = [`Night ${t}`, `Show gate ${t}`, `Guard ${t}`, `Band ${t}`];
   const [admin, dope, doshApi] = await Promise.all([call(request, 'admin@atmos.example'), call(request, student('dope')), call(request, student('dosh'))]);
   await today(doshApi);
-  const stage = await admin('POST', '/spaces', { name: `Stage ${t}`, kind: 'auditorium', capacity: 500 });
+  const stage = await admin('POST', '/spaces', { name: `Stage ${t}`, kind: 'auditorium', capacity: 500, place: 'X01' });
   const show = await dope('POST', '/proshows', { title, from: hours(0.5), to: hours(3), spaceId: stage.id, goldEligible: true, needsWallet: false });
   await dope('POST', `/proshows/${show.id}/performers`, { name: band });
 
@@ -98,6 +98,7 @@ test('a pro-show gets places, gates and a guard; a student claims one and is adm
   await go(dosh, '/dept/dosh/gates');
   const add = await fill(dosh, 'Add gate', { 'Gate name': gateName });
   await add.getByLabel('student', { exact: true }).check();
+  await add.getByLabel('Where on the campus map').selectOption({ label: 'Library' });
   await add.getByRole('button').click();
   await row(dosh, gateName).getByRole('button', { name: 'Open', exact: true }).click();
   const group = await fill(dosh, 'Add group', { 'Group name': 'A' });
@@ -132,6 +133,13 @@ test('a pro-show gets places, gates and a guard; a student claims one and is adm
   await go(fan, `/events/${show.id}`);
   await fan.getByRole('button', { name: 'Claim student pass (1 left)' }).click();
   await expect(fan.getByRole('link', { name: 'Show my pass' })).toBeVisible();
+  // The map shows the show at its venue, and which gate to use.
+  await fan.getByRole('link', { name: 'Show on map' }).click();
+  const venue = fan.getByRole('complementary', { name: 'Library Lawns' });
+  await expect(venue).toContainText(title);
+  await expect(venue).toContainText(`Enter at ${gateName}`);
+  await venue.getByRole('link', { name: title }).click();
+  await expect(fan.getByRole('heading', { level: 1, name: title })).toBeVisible();
   const late = await open(browser, await person(request, 'student'));
   await go(late, `/events/${show.id}`);
   await expect(late.getByRole('heading', { level: 1, name: title })).toBeVisible();
@@ -202,7 +210,7 @@ test('a guest is given a room and is told, without invented directions', async (
 
   await expect(guest.getByRole('heading', { name: `Test house ${t}, room 7` })).toBeVisible(); // by itself
   await expect(guest.getByText('Collect the key at reception')).toBeVisible();
-  await expect(guest.getByText('this location has not been verified yet', { exact: false })).toBeVisible();
+  await expect(guest.getByText('this location is not on the campus map', { exact: false })).toBeVisible();
   await noOverflow(guest);
   await guest.screenshot({ path: info.outputPath('stay.png'), fullPage: true });
   await guest.getByRole('link', { name: /^Alerts\s*\d/ }).click();

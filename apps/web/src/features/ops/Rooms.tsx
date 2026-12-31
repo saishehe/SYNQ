@@ -6,6 +6,7 @@ import { Block } from '../../design/Page.tsx';
 import { span, times, when } from '../../lib/format.ts';
 import { useChange, useGet } from '../admin/shared.ts';
 import { useAuth } from '../auth/useAuth.ts';
+import { PlaceMenu, PlaceSelect } from '../campus/PlaceSelect.tsx';
 import { Track } from '../work/shared.tsx';
 import { Messages, type Reservation, type Space } from './Requests.tsx';
 
@@ -50,6 +51,7 @@ export function Rooms() {
       <Block title="Rooms right now">
         <Table query={spaces} rowKey={(s) => s.id} empty="Add the first room below." columns={[
           { head: 'Room', cell: (s) => s.name }, { head: 'Type', cell: (s) => s.kind }, { head: 'Capacity', cell: (s) => s.capacity },
+          { head: 'On the map', cell: (s) => mayDecide(s) && <PlaceMenu of={s.name} value={s.place} onChange={(place) => void change.act('PATCH', `/spaces/${s.id}`, { place })} /> },
           { head: 'Now', cell: (s) => (!s.active ? 'Not in use' : s.occupied ? `Occupied by ${s.usedBy} until ${when(s.until)}` : 'Free') },
           { head: '', cell: (s) => mayDecide(s) && (
             <Button onClick={() => void change.act('PATCH', `/spaces/${s.id}`, { active: !s.active })}>{s.active ? 'Take out of use' : 'Put back'}</Button>
@@ -73,10 +75,11 @@ export function Rooms() {
         </Form>
       </Block>
       <Block title="Add a room">
-        <Form submit="Add room" reset onSubmit={(v) => change.run('POST', '/spaces', { name: v.name ?? '', kind: v.kind, capacity: Number(v.capacity) })}>
+        <Form submit="Add room" reset onSubmit={(v) => change.run('POST', '/spaces', { name: v.name ?? '', kind: v.kind, capacity: Number(v.capacity), place: v.place })}>
           <Field label="Name" name="name" />
           <Select label="Type" name="kind" options={[['room', 'Room'], ['ground', 'Ground'], ['other', 'Other'], ...(admin ? [['auditorium', 'Auditorium'] as const] : [])]} />
           <Field label="Capacity" name="capacity" type="number" min={1} />
+          <PlaceSelect />
         </Form>
       </Block>
     </>

@@ -2,9 +2,10 @@ import { useState } from 'react';
 import { Table } from '../../design/Data.tsx';
 import { control, Field, Form } from '../../design/Form.tsx';
 import { Block, Page } from '../../design/Page.tsx';
+import { PlaceMenu } from '../campus/PlaceSelect.tsx';
 import { useChange, useGet } from './shared.ts';
 
-interface Vendor { id: string; name: string; stallCode: string; status: string; isDemo: boolean }
+interface Vendor { id: string; name: string; stallCode: string; status: string; isDemo: boolean; place: string | null }
 
 export function VendorsPage() {
   const vendors = useGet<Vendor[]>('/admin/vendors');
@@ -22,6 +23,7 @@ export function VendorsPage() {
       <Table query={vendors} rowKey={(v) => v.id} empty="No vendors yet." columns={[
         { head: 'Stall', cell: (v) => <>{v.name}{v.isDemo && <span className="ml-2 text-xs text-warn">demo</span>}</> },
         { head: 'Code', cell: (v) => v.stallCode },
+        { head: 'On the map', cell: (v) => <PlaceMenu of={v.name} value={v.place} empty="LTC Lobby (all stalls)" onChange={(place) => void change.run('PATCH', `/admin/vendors/${v.id}`, { place }).catch(() => {})} /> },
         { head: 'Status', cell: (v) => (
           <select aria-label={`Status of ${v.name}`} value={v.status} className={`${control} max-w-40`}
             onChange={(e) => void change.run('PATCH', `/admin/vendors/${v.id}`, { status: e.target.value }).catch(() => {})}>

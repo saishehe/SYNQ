@@ -67,6 +67,7 @@ export function EventPage() {
           : canSave && <Button tone="main" onClick={() => void change.act('PUT', `/me/schedule/${id}`, {})}>Add to my schedule</Button>}
         <Button onClick={() => void change.act(e.favourite ? 'DELETE' : 'PUT', `/me/favourites/event/${id}`)}>{e.favourite ? 'Remove favourite' : 'Favourite'}</Button>
         {e.clubId && <Button onClick={() => void change.act(e.followsClub ? 'DELETE' : 'PUT', `/me/favourites/club/${e.clubId}`)}>{e.followsClub ? `Stop following ${e.club}` : `Follow ${e.club}`}</Button>}
+        <Link to={`/map?event=${id}`} className="inline-flex min-h-9 items-center rounded border border-line px-4 text-sm hover:border-muted">Show on map</Link>
         {e.claimsLeft !== null && !e.claimed && e.claimsLeft > 0 && <Button tone="main" onClick={() => void change.act('POST', `/events/${id}/claim`)}>Claim student pass ({e.claimsLeft} left)</Button>}
         {e.claimed && <Link to="/passes" className="inline-flex min-h-9 items-center rounded border border-line px-4 text-sm hover:border-muted">Show my pass</Link>}
         {e.claimed && <Button onClick={() => void change.act('DELETE', `/events/${id}/claim`)}>Give up my pass</Button>}

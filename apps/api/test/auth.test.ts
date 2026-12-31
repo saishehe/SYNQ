@@ -59,7 +59,7 @@ const ACTORS = {
 };
 type Actor = keyof typeof ACTORS;
 const tokens = {} as Record<Actor, string>;
-const ids = {} as { music: string; drama: string; controlz: string; accommodationArea: string; vendorsArea: string; auditoriumArea: string };
+const ids = {} as { music: string; drama: string; controlz: string; lostFoundArea: string; vendorsArea: string; auditoriumArea: string };
 
 beforeAll(async () => {
   await new Promise<void>((done) => http.listen(0, done));
@@ -67,7 +67,7 @@ beforeAll(async () => {
   ids.music = await lookup(pool, `SELECT id FROM clubs WHERE name = 'Demo Music Club'`);
   ids.drama = await lookup(pool, `SELECT id FROM clubs WHERE name = 'Demo Drama Club'`);
   ids.controlz = await lookup(pool, `SELECT id FROM departments WHERE key = 'controlz'`);
-  ids.accommodationArea = await lookup(pool, `SELECT id FROM operational_areas WHERE key = 'accommodation'`);
+  ids.lostFoundArea = await lookup(pool, `SELECT id FROM operational_areas WHERE key = 'lost_found'`);
   ids.vendorsArea = await lookup(pool, `SELECT id FROM operational_areas WHERE key = 'vendors'`);
   ids.auditoriumArea = await lookup(pool, `SELECT id FROM operational_areas WHERE key = 'auditorium'`);
 });
@@ -82,12 +82,13 @@ const attendees: Actor[] = ['admin', 'guest', ...students];
 const departmentActors: Actor[] = ['controlz', 'dosh', 'dosm', 'dora', 'dope'];
 const teams: Actor[] = [...departmentActors, 'club', 'club2'];
 const handlers: Actor[] = ['admin', ...teams];
-const PUBLIC = ['POST /auth/register/student', 'POST /auth/register/guest', 'POST /auth/login', 'POST /auth/refresh', 'POST /auth/logout', 'GET /public/fest'];
+const PUBLIC = ['POST /auth/register/student', 'POST /auth/register/guest', 'POST /auth/login', 'POST /auth/refresh', 'POST /auth/logout', 'GET /public/fest', 'GET /public/map'];
 const nil = '00000000-0000-4000-8000-000000000000';
 
 /** Who may pass the access check on each route. Written by hand, so a policy change must be made twice. */
 const ACCESS: Record<string, Actor[]> = {
   'GET /me': everyone, 'PATCH /me': everyone, 'POST /me/password': everyone,
+  'GET /map': everyone, 'POST /map/routes': ['admin', 'dosh'], 'DELETE /map/routes/:id': ['admin', 'dosh'],
   'GET /command-centre/snapshot': adminOnly, 'GET /command-centre/search': adminOnly,
   'GET /admin/users': adminOnly, 'PATCH /admin/users/:id/status': adminOnly,
   'POST /admin/users/:id/reset-password': adminOnly, 'POST /admin/guards': adminOnly,
@@ -219,12 +220,12 @@ const ACCESS: Record<string, Actor[]> = {
   'DELETE /proshows/:id/performers/:performerId': ['admin', 'dope'],
   'POST /proshows/:id/requirements': ['admin', 'dope'],
   'DELETE /proshows/:id/requirements/:requirementId': ['admin', 'dope'],
-  'GET /accommodation/units': adminOnly,
-  'POST /accommodation/units': adminOnly,
-  'GET /accommodation/guests': adminOnly,
-  'GET /accommodation/allocations': adminOnly,
-  'POST /accommodation/allocations': adminOnly,
-  'DELETE /accommodation/allocations/:id': adminOnly,
+  'GET /accommodation/units': ['admin', 'dosh'],
+  'POST /accommodation/units': ['admin', 'dosh'],
+  'GET /accommodation/guests': ['admin', 'dosh'],
+  'GET /accommodation/allocations': ['admin', 'dosh'],
+  'POST /accommodation/allocations': ['admin', 'dosh'],
+  'DELETE /accommodation/allocations/:id': ['admin', 'dosh'],
   'GET /admin/vendors/:id/schedule': adminOnly,
   'GET /me/stay': ['guest'],
   'GET /bulletins/history': ['admin', ...departmentActors],
@@ -279,7 +280,7 @@ const ACCESS: Record<string, Actor[]> = {
   'POST /scanner-devices/:id/revoke': ['admin', 'dosh'],
 };
 const concrete = (path: string) => path
-  .replace('/departments/:key', '/departments/controlz').replace('/areas/:key', '/areas/accommodation')
+  .replace('/departments/:key', '/departments/controlz').replace('/areas/:key', '/areas/lost_found')
   .replace('/clubs/:id', `/clubs/${ids.music}`).replace(':kind', 'department').replace(/:\w+/g, nil);
 
 describe('route policies', () => {
@@ -436,13 +437,13 @@ describe('granting and revoking access', () => {
 
   it('delegates an area to a person and takes it back (D7)', async () => {
     const user = await newStudent();
-    const owner = (userId: string | null) => as(tokens.admin).patch(`/admin/areas/${ids.accommodationArea}`).send({ departmentId: null, userId });
-    await as(user.token).get('/areas/accommodation/tickets').expect(403);
+    const owner = (userId: string | null) => as(tokens.admin).patch(`/admin/areas/${ids.lostFoundArea}`).send({ departmentId: null, userId });
+    await as(user.token).get('/areas/lost_found/tickets').expect(403);
     await owner(user.id).expect(204);
-    await as(user.token).get('/areas/accommodation/tickets').expect(200);
+    await as(user.token).get('/areas/lost_found/tickets').expect(200);
     await as(user.token).get('/areas/wallet/tickets').expect(403);
     await owner(null).expect(204);
-    await as(user.token).get('/areas/accommodation/tickets').expect(403);
+    await as(user.token).get('/areas/lost_found/tickets').expect(403);
   });
 
   it('lets a delegated department grant the area permission, and removes it afterwards', async () => {

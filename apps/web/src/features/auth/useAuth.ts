@@ -4,7 +4,7 @@ import { useCallback, useEffect } from 'react';
 import { noAnswer, refreshSession, request, setToken } from '../../lib/api.ts';
 import { clearGate } from '../../lib/gateStore.ts';
 import { forgetMe, rememberedMe, rememberMe, scannerKey } from '../../lib/local.ts';
-import { onAccessChange, reconnect, useLiveState } from '../../lib/realtime.ts';
+import { identify, onAccessChange, reconnect, useLiveState } from '../../lib/realtime.ts';
 import { unsent } from '../../lib/unsent.ts';
 
 const ME = ['me'];
@@ -15,7 +15,7 @@ async function whoAmI(): Promise<Me | null> {
   try {
     const me = (await refreshSession())?.me ?? null;
     if (me) rememberMe(me); else forgetMe();
-    if (unchecked) { unchecked = false; reconnect(); }
+    if (unchecked) { unchecked = false; reconnect(); } else if (me) identify();
     return me;
   } catch (err) {
     const me = noAnswer(err) ? rememberedMe() : null;

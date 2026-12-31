@@ -18,12 +18,14 @@ All but the first **erase `atmos_test`**, never `atmos_dev`. Run them one after 
 | Check | Result |
 |---|---|
 | Typecheck | Passed |
-| API, database, access, money and failures | 202 passed, 0 failed |
-| Web rules | 30 passed, 0 failed |
-| Browser journeys, desktop and phone size | 114 passed, 0 skipped, **over several runs** (see below) |
-| Load, run 30 Dec | 0 failed actions |
+| API, database, access, money and failures | 207 passed, 0 failed |
+| Web rules, with map directions | 38 passed, 0 failed |
+| Browser journeys, desktop and phone size | 126 passed, 0 skipped, in one run of 2.4 minutes |
+| Load | 0 failed actions |
 
-The laptop went to sleep during the last full browser run. 108 tests passed and 6 timed out after about 15 minutes, the length of the sleep. Those 6 were run again on the same code: 4 passed, 2 met another sleep, and those 2 passed on a third run. An earlier full run passed all 114 in one go in 2.3 minutes; only spacing on the home page changed after it. After the student domain and ticket prices were set, a new full run passed all 114 in one go, and the API tests passed twice in a row. The load test was not repeated.
+## Speed of the campus map
+
+Measured in Chrome on the Apple M4 laptop, with a moving route on screen: 60 frames a second at both sizes, also with the processor slowed four times. The view is drawn in at most 73 steps a frame, and not at all while nothing moves. The 3D part is a separate 250 KB download. **A real mid-range phone was not tried:** slowing the processor does not slow the graphics chip.
 
 ## Speed under load
 
@@ -56,6 +58,7 @@ They use the built app in production mode, on its own port, with a rebuilt datab
 | `payments.spec.ts` | Paying a stall, receipts, refunds, dropped connections |
 | `entry.spec.ts`, `camera.spec.ts` | Ticket to gate, rotating code, invited artist, school group, scanning with a simulated camera |
 | `offline.spec.ts` | See [OFFLINE_TEST.md](OFFLINE_TEST.md) |
+| `campus.spec.ts` | Search, place details and directions in 3D and 2D; phones without 3D; what each role sees; a guest's way to their hostel; routes kept by DOSH; no connection |
 | `command.spec.ts` | Live figures, department views, alerts, who may open it |
 
 ## Not tested

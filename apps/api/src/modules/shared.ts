@@ -18,6 +18,11 @@ export async function found<T = Row>(db: Database, query: RawBuilder<unknown>, w
   if (!row) throw new AppError(404, 'not_found', `${what} not found`);
   return row;
 }
+/** The record behind a numbered place on the campus map. No key means no place. */
+export async function placeId(db: Database, key: string | null | undefined): Promise<string | null> {
+  if (!key) return null;
+  return (await found<{ id: string }>(db, sql`SELECT id FROM buildings WHERE map_key = ${key}`, 'Place')).id;
+}
 export const rule = (message: string) => new AppError(422, 'rule_violation', message);
 export const forbidden = () => new AppError(403, 'forbidden', 'You do not have access to this');
 export const tx = <T>(db: Database, run: (trx: Database) => Promise<T>) => db.transaction().execute(run);

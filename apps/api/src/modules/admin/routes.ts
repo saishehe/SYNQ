@@ -12,7 +12,7 @@ import { route, type Route } from '../../core/routes.ts';
 import type { Database } from '../../db/client.ts';
 import { initialsOf } from '../auth/me.ts';
 import type { ModuleDeps } from '../deps.ts';
-import { broadcast } from '../shared.ts';
+import { broadcast, placeId } from '../shared.ts';
 
 const id = z.object({ id: z.uuid() });
 const membershipParams = z.object({ kind: z.enum(['department', 'club']), id: z.uuid() });
@@ -132,8 +132,8 @@ export function adminRoutes({ db, access }: ModuleDeps): Route[] {
     }),
     route({
       method: 'get', path: '/admin/vendors', policy: { kind: 'permission', permission: 'vendors.manage' },
-      handler: () => db.selectFrom('vendors').select(['id', 'name', 'stall_code as stallCode', 'status', 'is_demo as isDemo'])
-        .orderBy('name').execute(),
+      handler: () => db.selectFrom('vendors as v').leftJoin('buildings as b', 'b.id', 'v.building_id')
+        .select(['v.id', 'v.name', 'v.stall_code as stallCode', 'v.status', 'v.is_demo as isDemo', 'b.map_key as place']).orderBy('v.name').execute(),
     }),
     route({
       method: 'post', path: '/admin/vendors', policy: { kind: 'permission', permission: 'vendors.manage' }, body: vendorBody,
@@ -156,9 +156,9 @@ export function adminRoutes({ db, access }: ModuleDeps): Route[] {
       method: 'patch', path: '/admin/vendors/:id', policy: { kind: 'permission', permission: 'vendors.manage' }, params: id, body: vendorStatusBody,
       handler: async ({ params, body, principal, req }) => {
         const members = await db.transaction().execute(async (trx) => {
-          const row = await trx.updateTable('vendors').set({ status: body.status }).where('id', '=', params.id).returning('id').executeTakeFirst();
+          const row = await trx.updateTable('vendors').set({ ...(body.status && { status: body.status }), ...(body.place !== undefined && { building_id: await placeId(trx, body.place) }) }).where('id', '=', params.id).returning('id').executeTakeFirst();
           if (!row) throw notFound('Vendor');
-          await record(trx, req, principal.userId, 'vendor.status', 'vendor', params.id, { status: body.status }, ['area:vendors', 'members']);
+          await record(trx, req, principal.userId, 'vendor.status', 'vendor', params.id, body, ['area:vendors', 'members']);
           return trx.selectFrom('vendor_members').where('vendor_id', '=', params.id).select('user_id').execute();
         });
         for (const m of members) await access.changed(m.user_id);

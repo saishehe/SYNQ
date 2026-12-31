@@ -3,7 +3,7 @@
 Fest management platform for ATMOS, the annual fest of BITS Pilani Hyderabad Campus.
 Built with PostgreSQL 17, Express, React, Node.js and TypeScript.
 
-**Current state:** department, vendor, attendee and communication features work, joined by cross-department workflows. Attendees pay stalls by QR from a mock wallet. Guests buy tickets, and guards scan signed passes that change every 15 seconds, with or without a connection. The app can be installed on a phone. Super Admin has a live Command Centre for the whole fest. The campus map and Digital Twin are not started: they wait for confirmed campus facts. See [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md).
+**Current state:** department, vendor, attendee and communication features work, joined by cross-department workflows. Attendees pay stalls by QR from a mock wallet. Guests buy tickets, and guards scan signed passes that change every 15 seconds, with or without a connection. The app can be installed on a phone. Super Admin has a live Command Centre for the whole fest. A 3D campus map shows events, stalls, gates and walking directions, with a 2D version for weaker phones. See [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md).
 
 ## Run it on macOS
 

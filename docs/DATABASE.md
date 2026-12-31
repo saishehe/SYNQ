@@ -2,7 +2,7 @@
 
 # Database: tables and ER diagrams
 
-For: developers and reviewers. 96 tables, read from the migrated database. **Bold** columns are the primary key; `?` may be empty. The rules PostgreSQL enforces are in [ARCHITECTURE_PLAN.md, section 2](ARCHITECTURE_PLAN.md#invariants-enforced-by-postgresql). GitHub and VS Code (with a Mermaid extension) draw the diagrams.
+For: developers and reviewers. 97 tables, read from the migrated database. **Bold** columns are the primary key; `?` may be empty. The rules PostgreSQL enforces are in [ARCHITECTURE_PLAN.md, section 2](ARCHITECTURE_PLAN.md#invariants-enforced-by-postgresql). GitHub and VS Code (with a Mermaid extension) draw the diagrams.
 
 ## Accounts and access
 
@@ -83,7 +83,7 @@ erDiagram
 
 | Table | Columns |
 |---|---|
-| `buildings` | **id** <small>uuid</small>, name? <small>text</small>, osm_type? <small>text</small>, osm_id? <small>bigint</small>, floors? <small>smallint</small>, latitude? <small>numeric</small>, longitude? <small>numeric</small>, public <small>boolean</small>, verified_by? <small>text</small>, verified_at? <small>timestamptz</small>, is_demo <small>boolean</small>, created_at <small>timestamptz</small>, updated_at <small>timestamptz</small> |
+| `buildings` | **id** <small>uuid</small>, name? <small>text</small>, osm_type? <small>text</small>, osm_id? <small>bigint</small>, floors? <small>smallint</small>, latitude? <small>numeric</small>, longitude? <small>numeric</small>, public <small>boolean</small>, verified_by? <small>text</small>, verified_at? <small>timestamptz</small>, is_demo <small>boolean</small>, created_at <small>timestamptz</small>, updated_at <small>timestamptz</small>, map_key? <small>text</small> |
 | `spaces` | **id** <small>uuid</small>, building_id? <small>uuid</small>, kind <small>text</small>, name <small>text</small>, floor? <small>smallint</small>, capacity? <small>integer</small>, active <small>boolean</small>, is_demo <small>boolean</small>, created_at <small>timestamptz</small>, updated_at <small>timestamptz</small> |
 | `reservations` | **id** <small>uuid</small>, space_id <small>uuid</small>, event_id? <small>uuid</small>, requested_by <small>uuid</small>, department_id? <small>uuid</small>, club_id? <small>uuid</small>, purpose <small>text</small>, during <small>period</small>, headcount <small>integer</small>, equipment? <small>text</small>, status <small>text</small>, decided_by? <small>uuid</small>, decision_note? <small>text</small>, created_at <small>timestamptz</small>, updated_at <small>timestamptz</small>, closed_at? <small>timestamptz</small>, closed_by? <small>uuid</small> |
 | `reservation_messages` | **id** <small>uuid</small>, reservation_id <small>uuid</small>, author_id <small>uuid</small>, body <small>text</small>, created_at <small>timestamptz</small> |
@@ -179,14 +179,15 @@ erDiagram
   passes |o--o{ scan_records : pass_id
   scanner_groups ||--o{ scan_records : scanner_group_id
   gates ||--o{ scanner_groups : gate_id
+  route_rules
 ```
 
-**Links to other sections:** `entry_windows` (event_id → events); `entry_policies` (configured_by → users); `entry_rules` (event_id → events, set_by → users); `guard_assignments` (assigned_by → users, guard_id → users); `scanner_devices` (registered_by → users); `passes` (claim_id → proshow_claims, event_id → events, group_member_id → group_members, invitation_id → guest_invitations, owner_id → users, revoked_by → users, ticket_id → tickets); `pass_devices` (held_by → users); `scan_records` (guard_id → users); `scan_conflicts` (resolved_by → users); `crowd_reports` (reported_by → users, space_id → spaces).
+**Links to other sections:** `gates` (building_id → buildings); `entry_windows` (event_id → events); `entry_policies` (configured_by → users); `entry_rules` (event_id → events, set_by → users); `guard_assignments` (assigned_by → users, guard_id → users); `scanner_devices` (registered_by → users); `passes` (claim_id → proshow_claims, event_id → events, group_member_id → group_members, invitation_id → guest_invitations, owner_id → users, revoked_by → users, ticket_id → tickets); `pass_devices` (held_by → users); `scan_records` (guard_id → users); `scan_conflicts` (resolved_by → users); `crowd_reports` (reported_by → users, space_id → spaces); `route_rules` (created_by → users).
 
 | Table | Columns |
 |---|---|
 | `fest_days` | **id** <small>uuid</small>, label <small>text</small>, starts_at <small>timestamptz</small>, ends_at <small>timestamptz</small>, is_demo <small>boolean</small> |
-| `gates` | **id** <small>uuid</small>, name <small>text</small>, latitude? <small>numeric</small>, longitude? <small>numeric</small>, verified_by? <small>text</small>, verified_at? <small>timestamptz</small>, status <small>text</small>, congestion_scans_per_minute? <small>integer</small>, is_demo <small>boolean</small>, created_at <small>timestamptz</small>, updated_at <small>timestamptz</small> |
+| `gates` | **id** <small>uuid</small>, name <small>text</small>, latitude? <small>numeric</small>, longitude? <small>numeric</small>, verified_by? <small>text</small>, verified_at? <small>timestamptz</small>, status <small>text</small>, congestion_scans_per_minute? <small>integer</small>, is_demo <small>boolean</small>, created_at <small>timestamptz</small>, updated_at <small>timestamptz</small>, building_id? <small>uuid</small> |
 | `gate_categories` | **gate_id** <small>uuid</small>, **category** <small>text</small> |
 | `scanner_groups` | **id** <small>uuid</small>, gate_id <small>uuid</small>, name <small>text</small> |
 | `entry_windows` | **id** <small>uuid</small>, gate_id <small>uuid</small>, fest_day_id <small>uuid</small>, event_id? <small>uuid</small>, opens_at <small>timestamptz</small>, closes_at <small>timestamptz</small> |
@@ -202,6 +203,7 @@ erDiagram
 | `scan_records` | **scan_id** <small>uuid</small>, presented_pass_id? <small>uuid</small>, pass_id? <small>uuid</small>, device_id <small>uuid</small>, guard_id <small>uuid</small>, scanner_group_id <small>uuid</small>, entry_window_id? <small>uuid</small>, manifest_id? <small>uuid</small>, accepted <small>boolean</small>, reason? <small>text</small>, captured_offline <small>boolean</small>, scanned_at <small>timestamptz</small>, received_at <small>timestamptz</small> |
 | `scan_conflicts` | **id** <small>uuid</small>, pass_id <small>uuid</small>, first_scan_id? <small>uuid</small>, second_scan_id <small>uuid</small>, status <small>text</small>, resolved_by? <small>uuid</small>, resolution? <small>text</small>, resolved_at? <small>timestamptz</small>, created_at <small>timestamptz</small>, kind <small>text</small> |
 | `crowd_reports` | **id** <small>uuid</small>, space_id? <small>uuid</small>, gate_id? <small>uuid</small>, level <small>text</small>, source <small>text</small>, reported_by? <small>uuid</small>, created_at <small>timestamptz</small> |
+| `route_rules` | **id** <small>uuid</small>, name <small>text</small>, paths <small>text[]</small>, categories <small>text[]</small>, starts_at <small>timestamptz</small>, ends_at <small>timestamptz</small>, created_by <small>uuid</small>, ended_at? <small>timestamptz</small>, created_at <small>timestamptz</small> |
 
 ## Money and stalls
 
@@ -234,7 +236,7 @@ erDiagram
   idempotency_keys
 ```
 
-**Links to other sections:** `wallets` (user_id → users); `ledger_transactions` (actor_id → users); `cash_shifts` (operator_id → users); `refills` (operator_id → users, returned_by → users); `refund_requests` (decided_by → users, requested_by → users); `idempotency_keys` (actor_id → users); `vendors` (onboarded_by → users, space_id → spaces); `vendor_members` (user_id → users); `payment_intents` (attendee_id → users); `orders` (attendee_id → users); `queue_reports` (reported_by → users).
+**Links to other sections:** `wallets` (user_id → users); `ledger_transactions` (actor_id → users); `cash_shifts` (operator_id → users); `refills` (operator_id → users, returned_by → users); `refund_requests` (decided_by → users, requested_by → users); `idempotency_keys` (actor_id → users); `vendors` (building_id → buildings, onboarded_by → users, space_id → spaces); `vendor_members` (user_id → users); `payment_intents` (attendee_id → users); `orders` (attendee_id → users); `queue_reports` (reported_by → users).
 
 | Table | Columns |
 |---|---|
@@ -246,7 +248,7 @@ erDiagram
 | `refills` | **id** <small>uuid</small>, wallet_id? <small>uuid</small>, submitted_account <small>text</small>, amount_paise <small>bigint</small>, method <small>text</small>, operator_id <small>uuid</small>, shift_id? <small>uuid</small>, receipt_code? <small>text</small>, captured_offline <small>boolean</small>, captured_at <small>timestamptz</small>, status <small>text</small>, failure_reason? <small>text</small>, ledger_transaction_id? <small>uuid</small>, created_at <small>timestamptz</small>, updated_at <small>timestamptz</small>, returned_at? <small>timestamptz</small>, returned_by? <small>uuid</small> |
 | `refund_requests` | **id** <small>uuid</small>, order_id <small>uuid</small>, vendor_id <small>uuid</small>, reason <small>text</small>, previous_status <small>text</small>, requested_by <small>uuid</small>, status <small>text</small>, decided_by? <small>uuid</small>, decided_at? <small>timestamptz</small>, decision_note? <small>text</small>, ledger_transaction_id? <small>uuid</small>, created_at <small>timestamptz</small> |
 | `idempotency_keys` | **actor_id** <small>uuid</small>, **operation** <small>text</small>, **key** <small>uuid</small>, request_hash <small>bytea</small>, response_status? <small>smallint</small>, response_body? <small>jsonb</small>, created_at <small>timestamptz</small> |
-| `vendors` | **id** <small>uuid</small>, name <small>text</small>, stall_code <small>text</small>, space_id? <small>uuid</small>, latitude? <small>numeric</small>, longitude? <small>numeric</small>, status <small>text</small>, onboarded_by <small>uuid</small>, is_demo <small>boolean</small>, created_at <small>timestamptz</small>, updated_at <small>timestamptz</small> |
+| `vendors` | **id** <small>uuid</small>, name <small>text</small>, stall_code <small>text</small>, space_id? <small>uuid</small>, latitude? <small>numeric</small>, longitude? <small>numeric</small>, status <small>text</small>, onboarded_by <small>uuid</small>, is_demo <small>boolean</small>, created_at <small>timestamptz</small>, updated_at <small>timestamptz</small>, building_id? <small>uuid</small> |
 | `vendor_members` | **user_id** <small>uuid</small>, vendor_id <small>uuid</small> |
 | `menu_items` | **id** <small>uuid</small>, vendor_id <small>uuid</small>, name <small>text</small>, price_paise <small>bigint</small>, max_price_paise? <small>bigint</small>, available <small>boolean</small>, stock? <small>integer</small>, low_stock_threshold? <small>integer</small>, archived_at? <small>timestamptz</small>, created_at <small>timestamptz</small>, updated_at <small>timestamptz</small> |
 | `payment_intents` | **id** <small>uuid</small>, vendor_id <small>uuid</small>, attendee_id? <small>uuid</small>, origin <small>text</small>, token_hash <small>bytea</small>, total_paise <small>bigint</small>, status <small>text</small>, expires_at <small>timestamptz</small>, created_at <small>timestamptz</small>, refused_at? <small>timestamptz</small> |

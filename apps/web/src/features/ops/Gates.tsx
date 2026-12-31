@@ -7,9 +7,10 @@ import { Block } from '../../design/Page.tsx';
 import { span, times, when, words } from '../../lib/format.ts';
 import { useChange, useGet } from '../admin/shared.ts';
 import { useAuth } from '../auth/useAuth.ts';
+import { PlaceMenu, PlaceSelect } from '../campus/PlaceSelect.tsx';
 import { categoryNames } from '../passes/shared.ts';
 
-interface Gate { id: string; name: string; status: string; categories: string[]; groups: { id: string; name: string }[]; crowd: string | null; congestionPerMinute: number | null }
+interface Gate { id: string; name: string; place: string | null; status: string; categories: string[]; groups: { id: string; name: string }[]; crowd: string | null; congestionPerMinute: number | null }
 interface Activity {
   footfall: { gate: string; hour: string; entries: number }[];
   scans: { id: string; gate: string; accepted: boolean; reason: string | null; at: string; offline: boolean }[];
@@ -36,6 +37,7 @@ export function Gates() {
           { head: 'Gate', cell: (g) => g.name }, { head: 'Admits', cell: (g) => g.categories.join(', ') },
           { head: 'Scanner groups', cell: (g) => g.groups.map((s) => s.name).join(', ') || 'None' },
           { head: 'Crowd (last hour)', cell: (g) => g.crowd ?? 'No report' }, { head: 'Crowded above', cell: (g) => (g.congestionPerMinute ? `${g.congestionPerMinute} scans a minute` : 'Not set') }, { head: 'Status', cell: (g) => g.status },
+          { head: 'On the map', cell: (g) => manage && <PlaceMenu of={g.name} value={g.place} onChange={(place) => void change.act('PATCH', `/gates/${g.id}`, { place })} /> },
           { head: '', cell: (g) => manage && (
             <span className="flex flex-wrap gap-2">
               <Button onClick={() => void change.act('PATCH', `/gates/${g.id}`, { status: g.status === 'open' ? 'closed' : 'open' })}>{g.status === 'open' ? 'Close' : 'Open'}</Button>
@@ -105,9 +107,10 @@ function GateForms({ gates, days }: { gates: (readonly [string, string])[]; days
   return (
     <>
       <Block title="Add a gate">
-        <Form submit="Add gate" reset onSubmit={(v, form) => change.run('POST', '/gates', { name: v.name ?? '', categories: picked(form), ...(v.limit && { congestionPerMinute: Number(v.limit) }) })}>
+        <Form submit="Add gate" reset onSubmit={(v, form) => change.run('POST', '/gates', { name: v.name ?? '', categories: picked(form), place: v.place, ...(v.limit && { congestionPerMinute: Number(v.limit) }) })}>
           <Field label="Gate name" name="name" />
           <Field label="Crowded above this many scans a minute (optional)" name="limit" type="number" min={1} hint="The Command Centre is alerted when scans reach this" />
+          <PlaceSelect />
           <fieldset className="flex flex-wrap gap-4">
             <legend className="mb-1 text-sm text-muted">Who may use it</legend>
             {categories.map((c) => <Check key={c} label={c} name="categories" value={c} />)}

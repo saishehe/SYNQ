@@ -3,7 +3,7 @@ import { sql } from 'kysely';
 import { route, type Route } from '../../core/routes.ts';
 import type { Database } from '../../db/client.ts';
 import type { ModuleDeps } from '../deps.ts';
-import { broadcast, found, idParam, log, notify, range, rows, rule, tx } from '../shared.ts';
+import { broadcast, found, idParam, log, notify, placeId, range, rows, rule, tx } from '../shared.ts';
 import { syncWorkflow } from '../workflow/engine.ts';
 
 export function gateRoutes({ db }: ModuleDeps): Route[] {
@@ -18,7 +18,7 @@ export function gateRoutes({ db }: ModuleDeps): Route[] {
   return [
     route({
       method: 'get', path: '/gates', policy: view,
-      handler: () => rows(db, sql`SELECT g.id, g.name, g.status, g.congestion_scans_per_minute AS "congestionPerMinute",
+      handler: () => rows(db, sql`SELECT g.id, g.name, g.status, (SELECT map_key FROM buildings WHERE id = g.building_id) AS place, g.congestion_scans_per_minute AS "congestionPerMinute",
         ARRAY(SELECT category FROM gate_categories WHERE gate_id = g.id ORDER BY 1) AS categories,
         coalesce((SELECT json_agg(json_build_object('id', s.id, 'name', s.name) ORDER BY s.name) FROM scanner_groups s WHERE s.gate_id = g.id), '[]') AS groups,
         (SELECT level FROM crowd_reports WHERE gate_id = g.id AND created_at > now() - interval '1 hour' ORDER BY created_at DESC LIMIT 1) AS crowd
@@ -27,7 +27,7 @@ export function gateRoutes({ db }: ModuleDeps): Route[] {
     route({
       method: 'post', path: '/gates', policy: manage, body: gateBody,
       handler: ({ body, principal, req, res }) => tx(db, async (trx) => {
-        const gate = await found(trx, sql`INSERT INTO gates (name, congestion_scans_per_minute) VALUES (${body.name}, ${body.congestionPerMinute ?? null}) RETURNING id`, 'Gate');
+        const gate = await found(trx, sql`INSERT INTO gates (name, congestion_scans_per_minute, building_id) VALUES (${body.name}, ${body.congestionPerMinute ?? null}, ${await placeId(trx, body.place)}) RETURNING id`, 'Gate');
         await setCategories(trx, gate.id, body.categories);
         await log(trx, req, principal, 'gate.create', 'gate', gate.id, body);
         await changed(trx);
@@ -40,6 +40,7 @@ export function gateRoutes({ db }: ModuleDeps): Route[] {
       handler: ({ params, body, principal, req }) => tx(db, async (trx) => {
         await found(trx, sql`SELECT id FROM gates WHERE id = ${params.id} FOR UPDATE`, 'Gate');
         await sql`UPDATE gates SET name = coalesce(${body.name ?? null}, name), status = coalesce(${body.status ?? null}, status)
+          ${body.place === undefined ? sql`` : sql`, building_id = ${await placeId(trx, body.place)}`}
           ${body.congestionPerMinute === undefined ? sql`` : sql`, congestion_scans_per_minute = ${body.congestionPerMinute}`} WHERE id = ${params.id}`.execute(trx);
         if (body.categories) await setCategories(trx, params.id, body.categories);
         await log(trx, req, principal, 'gate.update', 'gate', params.id, body);

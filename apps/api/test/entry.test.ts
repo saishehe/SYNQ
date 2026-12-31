@@ -74,7 +74,7 @@ const show = (from: string, to: string, extra = {}) => one(`INSERT INTO events (
 const quota = (id: string, venueLimit: number, goldQuota: number, studentQuota: number) => u.dope.put(`/proshows/${id}/quota`).send({ venueLimit, goldQuota, studentQuota });
 
 describe('tickets', () => {
-  it('cannot be sold before a price and quantity are set, or by anyone but DoPE and Super Admin', async () => {
+  it('are off sale until DoPE or Super Admin puts them on sale, or by anyone but DoPE and Super Admin', async () => {
     const guest = await person('guest');
     const { body } = await guest.get('/ticket-types').expect(200);
     expect(body.types).toMatchObject([{ key: 'silver', pricePaise: 50_000, onSale: false, proshows: false }, { key: 'gold', pricePaise: 100_000, onSale: false, proshows: true }]);
