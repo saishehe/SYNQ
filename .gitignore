@@ -9,3 +9,16 @@ coverage/
 test-results/
 playwright-report/
 uploads/
+
+# Keys and credentials
+*.pem
+*.key
+*.p8
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+credentials*.json
+service-account*.json
+secrets/
+.npmrc
