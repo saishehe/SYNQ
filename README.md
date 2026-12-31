@@ -1,4 +1,4 @@
-# ATMOS
+# SYNC
 
 Fest management platform for ATMOS, the annual fest of BITS Pilani Hyderabad Campus.
 Built with PostgreSQL 17, Express, React, Node.js and TypeScript.
